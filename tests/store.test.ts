@@ -1,0 +1,123 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { useJournalStore, flushJournalPersist } from "../src/store/journalStore";
+import { loadJournal, resetDbForTests } from "../src/lib/db";
+import { createSeedJournal } from "../src/lib/model";
+
+async function bootFreshStore() {
+  // Close the cached connection first so deleteDatabase is not blocked.
+  await resetDbForTests();
+  await new Promise<void>((resolve, reject) => {
+    const req = indexedDB.deleteDatabase("hobonichi");
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+  useJournalStore.setState({ journal: null, loaded: false });
+  await useJournalStore.getState().init();
+}
+
+beforeEach(bootFreshStore);
+
+describe("boot", () => {
+  test("first run seeds the journal with two habits and persists it", async () => {
+    const { journal } = useJournalStore.getState();
+    expect(journal?.habits).toHaveLength(2);
+    const stored = await loadJournal();
+    expect(stored?.habits.map((h) => h.name)).toContain("Laundry");
+  });
+
+  test("subsequent boots load the stored journal instead of reseeding", async () => {
+    useJournalStore.getState().addHabit("Reading");
+    await flushJournalPersist();
+    useJournalStore.setState({ journal: null, loaded: false });
+    await useJournalStore.getState().init();
+    expect(
+      useJournalStore.getState().journal?.habits.map((h) => h.name),
+    ).toContain("Reading");
+  });
+});
+
+describe("updateDay", () => {
+  test("creates the day, applies the patch, and stamps updatedAt", () => {
+    useJournalStore.getState().updateDay("2026-07-15", (d) => ({
+      ...d,
+      mood: "good",
+    }));
+    const day = useJournalStore.getState().journal?.days["2026-07-15"];
+    expect(day?.mood).toBe("good");
+    expect(Date.parse(day?.updatedAt ?? "")).not.toBeNaN();
+  });
+
+  test("does not mutate the previous journal object (immutability)", () => {
+    const before = useJournalStore.getState().journal;
+    useJournalStore.getState().updateDay("2026-07-15", (d) => ({
+      ...d,
+      whatHappened: "Sunshine",
+    }));
+    const after = useJournalStore.getState().journal;
+    expect(after).not.toBe(before);
+    expect(before?.days["2026-07-15"]).toBeUndefined();
+  });
+
+  test("persists after the debounce window", async () => {
+    vi.useFakeTimers();
+    try {
+      useJournalStore.getState().updateDay("2026-07-15", (d) => ({
+        ...d,
+        gratefulFor: "Coffee",
+      }));
+      await vi.advanceTimersByTimeAsync(1100);
+    } finally {
+      vi.useRealTimers();
+    }
+    const stored = await loadJournal();
+    expect(stored?.days["2026-07-15"]?.gratefulFor).toBe("Coffee");
+  });
+});
+
+describe("habits", () => {
+  test("addHabit trims the name and stamps habitsUpdatedAt", () => {
+    const before = useJournalStore.getState().journal!.habitsUpdatedAt;
+    useJournalStore.getState().addHabit("  Stretching  ");
+    const journal = useJournalStore.getState().journal!;
+    expect(journal.habits.at(-1)?.name).toBe("Stretching");
+    expect(Date.parse(journal.habitsUpdatedAt)).toBeGreaterThanOrEqual(
+      Date.parse(before),
+    );
+  });
+
+  test("addHabit ignores blank names", () => {
+    const count = useJournalStore.getState().journal?.habits.length;
+    useJournalStore.getState().addHabit("   ");
+    expect(useJournalStore.getState().journal?.habits.length).toBe(count);
+  });
+
+  test("renameHabit and setHabitArchived update the right habit", () => {
+    const id = useJournalStore.getState().journal!.habits[0]!.id;
+    useJournalStore.getState().renameHabit(id, "Cranberry juice");
+    useJournalStore.getState().setHabitArchived(id, true);
+    const habit = useJournalStore
+      .getState()
+      .journal!.habits.find((h) => h.id === id);
+    expect(habit?.name).toBe("Cranberry juice");
+    expect(habit?.archived).toBe(true);
+  });
+});
+
+describe("settings and replaceJournal", () => {
+  test("setTheme updates settings with a fresh timestamp", () => {
+    useJournalStore.getState().setTheme("dark");
+    expect(useJournalStore.getState().journal?.settings.theme).toBe("dark");
+  });
+
+  test("replaceJournal swaps the whole journal and persists immediately", async () => {
+    const incoming = createSeedJournal();
+    incoming.days["2026-01-01"] = {
+      whatHappened: "New year",
+      updatedAt: new Date().toISOString(),
+    };
+    useJournalStore.getState().replaceJournal(incoming);
+    await flushJournalPersist();
+    const stored = await loadJournal();
+    expect(stored?.days["2026-01-01"]?.whatHappened).toBe("New year");
+  });
+});

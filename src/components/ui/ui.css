@@ -1,0 +1,208 @@
+/* ---- Card ---- */
+.card {
+  background: var(--surface-raised);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-4);
+}
+
+.card + .card {
+  margin-top: var(--space-4);
+}
+
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: var(--space-3);
+}
+
+/* ---- PillButton ---- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 0.9rem;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.pill:active {
+  transform: scale(0.96);
+}
+
+.pill.selected {
+  border-color: var(--pill-color, var(--accent));
+  background: color-mix(in srgb, var(--pill-color, var(--accent)) 18%, var(--surface-raised));
+  font-weight: 700;
+}
+
+/* ---- Checkbox ---- */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.checkbox-box {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-raised);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.checkbox-row[aria-checked="true"] .checkbox-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.checkbox-tick {
+  stroke: var(--surface-raised);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset var(--duration-normal) var(--ease-out);
+}
+
+.checkbox-row[aria-checked="true"] .checkbox-tick {
+  stroke-dashoffset: 0;
+}
+
+.checkbox-label {
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.checkbox-row[aria-checked="true"] .checkbox-label.strike {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+/* ---- Collapsible ---- */
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.collapsible-chevron {
+  transition: transform var(--duration-normal) var(--ease-out);
+  color: var(--text-muted);
+}
+
+.collapsible-header[aria-expanded="true"] .collapsible-chevron {
+  transform: rotate(180deg);
+}
+
+.collapsible-body {
+  overflow: hidden;
+}
+
+.collapsible-inner {
+  padding-top: var(--space-3);
+}
+
+/* ---- Sheet (full-screen slide-up overlay) ---- */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.35);
+  z-index: 40;
+  opacity: 0;
+  animation: sheet-fade-in var(--duration-normal) var(--ease-out) forwards;
+}
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  animation: sheet-slide-up var(--duration-normal) var(--ease-out) forwards;
+}
+
+.sheet.closing {
+  animation: sheet-slide-down var(--duration-normal) var(--ease-out) forwards;
+}
+
+.sheet-backdrop.closing {
+  animation: sheet-fade-out var(--duration-normal) var(--ease-out) forwards;
+}
+
+@keyframes sheet-slide-up {
+  to { transform: translateY(0); }
+}
+
+@keyframes sheet-slide-down {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+@keyframes sheet-fade-in {
+  to { opacity: 1; }
+}
+
+@keyframes sheet-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ---- EmptyState ---- */
+.empty-state {
+  text-align: center;
+  padding: var(--space-6) var(--space-4);
+  color: var(--text-muted);
+}
+
+.empty-state-glyph {
+  font-size: 1.8rem;
+  display: block;
+  margin-bottom: var(--space-2);
+}
+
+/* ---- SyncDot ---- */
+.sync-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.sync-dot.synced { background: var(--accent); }
+.sync-dot.syncing { background: var(--mood-okay); animation: sync-pulse 1.2s ease-in-out infinite; }
+.sync-dot.error { background: var(--danger); }
+.sync-dot.offline { background: var(--text-muted); }
+
+@keyframes sync-pulse {
+  50% { opacity: 0.4; }
+}

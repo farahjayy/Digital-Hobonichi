@@ -1,0 +1,60 @@
+:root {
+  /* Light theme */
+  --surface: #FAF6F0;          /* warm off-white page background */
+  --surface-raised: #FFFFFF;   /* cards */
+  --surface-sunken: #F1EBE2;   /* wells, collapsed sections */
+  --text: #37332C;             /* soft ink, never pure black */
+  --text-muted: #8D867A;
+  --border: #E7DFD3;
+  --accent: #7C9885;           /* dusty sage — buttons, active states, links */
+  --accent-soft: #E3EBE4;      /* sage tint backgrounds */
+  --night: #5C6B94;            /* night-entry accent (dusty indigo) */
+  --night-soft: #E4E8F2;
+
+  /* Mood scale (also used in the mood graph) */
+  --mood-rough: #D99A8F;
+  --mood-okay: #E2C88F;
+  --mood-good: #A9C39A;
+  --mood-great: #82B5A4;
+  --mood-amazing: #94A3D6;
+
+  --danger: #C4766A;
+
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --radius-input: 10px;
+  --shadow-card: 0 1px 3px rgb(55 51 44 / 0.06), 0 4px 16px rgb(55 51 44 / 0.05);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --duration-fast: 150ms;
+  --duration-normal: 280ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --tabbar-height: 64px;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+[data-theme="dark"] {
+  --surface: #201E1B;          /* warm charcoal, never pure black */
+  --surface-raised: #2A2723;
+  --surface-sunken: #191714;
+  --text: #EAE4DA;
+  --text-muted: #9A9385;
+  --border: #3A362F;
+  --accent: #8FAF9A;
+  --accent-soft: #2E3831;
+  --night: #8E9DC4;
+  --night-soft: #2B3040;
+  --mood-rough: #C08276;
+  --mood-okay: #C9B27E;
+  --mood-good: #93AC86;
+  --mood-great: #74A192;
+  --mood-amazing: #8492C0;
+  --danger: #C98A7F;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+}
