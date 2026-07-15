@@ -1,3 +1,12 @@
+import { EntriesStream } from "./EntriesStream";
+
 export function GratitudeView() {
-  return <h1>Gratitude</h1>;
+  return (
+    <EntriesStream
+      title="Gratitude"
+      field={(day) => day.gratefulFor}
+      emptyGlyph="🍀"
+      emptyMessage="Nothing logged yet — something small counts."
+    />
+  );
 }
