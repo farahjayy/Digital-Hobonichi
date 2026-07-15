@@ -15,14 +15,25 @@ export function downloadBackup(journal: Journal): void {
   URL.revokeObjectURL(url);
 }
 
+function readFileText(file: File): Promise<string> {
+  if (typeof file.text === "function") return file.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error("Could not read file"));
+    reader.readAsText(file);
+  });
+}
+
 /**
  * Parse a backup file and section-merge it into the current journal.
  * Throws with a friendly message when the file is not a valid backup.
  */
 export async function importBackup(file: File, current: Journal): Promise<Journal> {
+  const text = await readFileText(file);
   let parsed: unknown;
   try {
-    parsed = JSON.parse(await file.text());
+    parsed = JSON.parse(text);
   } catch {
     throw new Error("That file isn't valid JSON.");
   }

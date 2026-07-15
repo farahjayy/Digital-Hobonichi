@@ -169,4 +169,8 @@ if (typeof document !== "undefined") {
       void flushJournalPersist();
     }
   });
+  // Covers reloads/navigations where visibilitychange doesn't fire in time.
+  window.addEventListener("pagehide", () => {
+    void flushJournalPersist();
+  });
 }

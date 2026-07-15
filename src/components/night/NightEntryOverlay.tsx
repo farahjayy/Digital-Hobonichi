@@ -82,7 +82,7 @@ function NightFlow({ onClose }: { onClose: () => void }) {
   const current = steps[step]!;
 
   useEffect(() => {
-    bodyRef.current?.scrollTo({ top: 0 });
+    bodyRef.current?.scrollTo?.({ top: 0 });
   }, [step]);
 
   useEffect(() => {
