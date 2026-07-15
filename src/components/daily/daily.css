@@ -1,0 +1,137 @@
+.day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.day-header h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+  flex: 1;
+}
+
+.day-header .day-subtitle {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.day-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.day-nav-btn:hover {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.todo-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.todo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.todo-row .checkbox-row {
+  flex: 1;
+}
+
+.todo-add {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.todo-add .text-input {
+  flex: 1;
+}
+
+.todo-add-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-input);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.3rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.todo-hint {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.schedule-readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.schedule-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.schedule-time {
+  flex: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--night);
+  font-variant-numeric: tabular-nums;
+  min-width: 96px;
+}
+
+.notes-readout {
+  white-space: pre-wrap;
+}
+
+.meals-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.sleep-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.sleep-grid > :last-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 420px) {
+  .meals-grid {
+    grid-template-columns: 1fr;
+  }
+}
