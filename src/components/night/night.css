@@ -1,0 +1,270 @@
+.night-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-4);
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+
+.night-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.night-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.night-title .night-date {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.night-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.night-close:hover {
+  background: var(--surface-sunken);
+}
+
+.night-dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.night-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.night-dot.active {
+  background: var(--night);
+  transform: scale(1.3);
+}
+
+.night-dot.done {
+  background: var(--night-soft);
+}
+
+.night-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.night-step-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}
+
+.night-step-hint {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: var(--space-4);
+}
+
+.night-footer {
+  display: flex;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+.night-btn {
+  flex: 1;
+  min-height: 48px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.night-btn:active {
+  transform: scale(0.97);
+}
+
+.night-btn.primary {
+  background: var(--night);
+  color: #fff;
+}
+
+.night-btn.secondary {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+/* ---- leftover reminder ---- */
+.leftover-list {
+  background: var(--surface-sunken);
+  border-radius: var(--radius-input);
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.leftover-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.leftover-item {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* ---- tomorrow's todo editor ---- */
+.night-todo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+}
+
+.night-todo-text {
+  flex: 1;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--radius-input);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.icon-btn.danger:hover {
+  color: var(--danger);
+}
+
+/* ---- schedule block editor ---- */
+.block-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.block-form-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.timeline {
+  position: relative;
+  border-left: 2px solid var(--night-soft);
+  margin-left: var(--space-2);
+  padding-left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.timeline-block {
+  background: var(--night-soft);
+  border-radius: var(--radius-input);
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.timeline-block-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline-block-label {
+  font-weight: 700;
+}
+
+.timeline-block-time {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-block-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* ---- good night moment ---- */
+.goodnight {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  background: var(--surface);
+  font-size: 1.3rem;
+  font-weight: 700;
+  animation: goodnight-in var(--duration-normal) var(--ease-out);
+  z-index: 2;
+}
+
+.goodnight-moon {
+  font-size: 3rem;
+  animation: goodnight-float 2s var(--ease-out) infinite alternate;
+}
+
+@keyframes goodnight-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes goodnight-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
