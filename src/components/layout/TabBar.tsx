@@ -1,4 +1,6 @@
 import { NavLink } from "react-router-dom";
+import { useSyncStore } from "../../lib/sync/syncEngine";
+import { SyncDot } from "../ui/SyncDot";
 import "./layout.css";
 
 const TABS = [
@@ -9,6 +11,9 @@ const TABS = [
 ] as const;
 
 export function TabBar() {
+  const status = useSyncStore((s) => s.status);
+  const connected = useSyncStore((s) => s.connected);
+
   return (
     <nav className="tab-bar" aria-label="Main navigation">
       {TABS.map((tab) => (
@@ -22,6 +27,11 @@ export function TabBar() {
             {tab.icon}
           </span>
           <span>{tab.label}</span>
+          {tab.to === "/settings" && connected ? (
+            <span className="tab-sync-dot">
+              <SyncDot status={status} />
+            </span>
+          ) : null}
         </NavLink>
       ))}
     </nav>

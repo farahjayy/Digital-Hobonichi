@@ -10,6 +10,7 @@ import { MoodGraph } from "./components/views/MoodGraph";
 import { HabitGrid } from "./components/views/HabitGrid";
 import { SettingsScreen } from "./components/views/SettingsScreen";
 import { useJournalStore } from "./store/journalStore";
+import { startSyncEngine } from "./lib/sync/syncEngine";
 
 export default function App() {
   const loaded = useJournalStore((s) => s.loaded);
@@ -18,6 +19,10 @@ export default function App() {
   useEffect(() => {
     void init();
   }, [init]);
+
+  useEffect(() => {
+    if (loaded) startSyncEngine();
+  }, [loaded]);
 
   if (!loaded) return null;
 
