@@ -144,6 +144,43 @@ describe("edit and delete (full CRUD)", () => {
   });
 });
 
+describe("paste from notes (bulk import)", () => {
+  test("pasting recognized text shows a live preview count and imports on click", async () => {
+    const user = userEvent.setup();
+    render(<FinancePage />);
+    await user.click(screen.getByRole("button", { name: "Paste from notes" }));
+
+    const textarea = screen.getByLabelText("Paste finance notes");
+    await user.type(
+      textarea,
+      "20 July, Monday{Enter}7, nasi goreng, food{Enter}3.5, jagung, food",
+    );
+    expect(screen.getByText("Found 2 entries.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Import 2 entries" }));
+    expect(screen.getByText("Imported 2 entries.")).toBeInTheDocument();
+    expect(textarea).toHaveValue("");
+  });
+
+  test("unparseable lines are listed as skipped without blocking the valid ones", async () => {
+    const user = userEvent.setup();
+    render(<FinancePage />);
+    await user.click(screen.getByRole("button", { name: "Paste from notes" }));
+    const textarea = screen.getByLabelText("Paste finance notes");
+    await user.type(textarea, "20 July{Enter}7, nasi goreng, food{Enter}garbage line");
+
+    expect(screen.getByText(/Found 1 entry, 1 line skipped\./)).toBeInTheDocument();
+    expect(screen.getByText(/Line 3: Couldn't understand/)).toBeInTheDocument();
+  });
+
+  test("the import button is disabled when nothing parses", async () => {
+    const user = userEvent.setup();
+    render(<FinancePage />);
+    await user.click(screen.getByRole("button", { name: "Paste from notes" }));
+    expect(screen.getByRole("button", { name: "Import entries" })).toBeDisabled();
+  });
+});
+
 describe("month navigation", () => {
   test("entries added this month are not visible after navigating to next month", async () => {
     const user = userEvent.setup();

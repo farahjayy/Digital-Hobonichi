@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { useJournalStore } from "../../store/journalStore";
 import { Card } from "../ui/Card";
 import { EmptyState } from "../ui/EmptyState";
+import { Collapsible } from "../ui/Collapsible";
 import {
   CATEGORY_SUGGESTIONS,
   categoriesIn,
@@ -11,7 +12,8 @@ import {
   parseQuickAdd,
   totalOf,
 } from "../../lib/finance";
-import { addMonthsTo, formatMonthTitle, todayKey, toMonthKey } from "../../lib/dates";
+import { parseFinanceBulkText } from "../../lib/financeImport";
+import { addMonthsTo, formatMonthTitle, fromDayKey, todayKey, toMonthKey } from "../../lib/dates";
 import type { FinanceEntry } from "../../lib/model";
 import "./finance.css";
 import "../daily/daily.css";
@@ -50,6 +52,14 @@ export function FinancePage() {
   const addFinanceEntry = useJournalStore((s) => s.addFinanceEntry);
   const updateFinanceEntry = useJournalStore((s) => s.updateFinanceEntry);
   const deleteFinanceEntry = useJournalStore((s) => s.deleteFinanceEntry);
+  const importFinanceEntries = useJournalStore((s) => s.importFinanceEntries);
+
+  const [bulkText, setBulkText] = useState("");
+  const [importedMessage, setImportedMessage] = useState("");
+  const bulkParsed = useMemo(
+    () => (bulkText.trim() ? parseFinanceBulkText(bulkText) : { entries: [], errors: [] }),
+    [bulkText],
+  );
 
   const entries = useMemo(
     () => [...(month?.entries ?? [])].sort((a, b) => b.date.localeCompare(a.date)),
@@ -115,6 +125,16 @@ export function FinancePage() {
   const cancelEditing = () => {
     setEditingId(null);
     setForm(emptyForm(defaultDate));
+  };
+
+  const submitBulkImport = () => {
+    if (bulkParsed.entries.length === 0) return;
+    importFinanceEntries(bulkParsed.entries);
+    setCursor(fromDayKey(bulkParsed.entries[0]!.date));
+    setImportedMessage(
+      `Imported ${bulkParsed.entries.length} ${bulkParsed.entries.length === 1 ? "entry" : "entries"}.`,
+    );
+    setBulkText("");
   };
 
   return (
@@ -253,6 +273,66 @@ export function FinancePage() {
             ) : null}
           </div>
         </form>
+      </Card>
+
+      <Card>
+        <Collapsible title="Paste from notes">
+          <p className="finance-hint" style={{ marginBottom: "var(--space-2)" }}>
+            Paste day-by-day notes and they'll be parsed into entries:
+          </p>
+          <pre className="finance-bulk-example">
+            {"20 July, Monday\n7, nasi goreng, food\n3.5, jagung, food"}
+          </pre>
+          <label htmlFor="finance-bulk-text" className="visually-hidden">
+            Paste finance notes
+          </label>
+          <textarea
+            id="finance-bulk-text"
+            className="text-area finance-bulk-textarea"
+            rows={6}
+            placeholder="20 July, Monday&#10;7, nasi goreng, food&#10;3.5, jagung, food"
+            value={bulkText}
+            onChange={(e) => {
+              setBulkText(e.target.value);
+              setImportedMessage("");
+            }}
+          />
+          {bulkText.trim() ? (
+            <p className="finance-hint" style={{ marginTop: "var(--space-2)" }}>
+              Found {bulkParsed.entries.length}{" "}
+              {bulkParsed.entries.length === 1 ? "entry" : "entries"}
+              {bulkParsed.errors.length > 0
+                ? `, ${bulkParsed.errors.length} line${bulkParsed.errors.length === 1 ? "" : "s"} skipped`
+                : ""}
+              .
+            </p>
+          ) : null}
+          {bulkParsed.errors.length > 0 ? (
+            <ul className="finance-bulk-errors">
+              {bulkParsed.errors.map((err) => (
+                <li key={err.line}>
+                  Line {err.line}: {err.message}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <button
+            type="button"
+            className="night-btn primary"
+            style={{ background: "var(--accent)", marginTop: "var(--space-3)" }}
+            disabled={bulkParsed.entries.length === 0}
+            onClick={submitBulkImport}
+          >
+            {bulkParsed.entries.length === 0
+              ? "Import entries"
+              : `Import ${bulkParsed.entries.length} ${bulkParsed.entries.length === 1 ? "entry" : "entries"}`}
+          </button>
+          {importedMessage ? (
+            <p role="status" className="finance-hint" style={{ marginTop: "var(--space-2)" }}>
+              {importedMessage}
+            </p>
+          ) : null}
+        </Collapsible>
       </Card>
 
       <div className="finance-chip-row" role="group" aria-label="Filter by category">

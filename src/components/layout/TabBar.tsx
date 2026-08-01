@@ -6,6 +6,7 @@ import "./layout.css";
 const TABS = [
   { to: "/", label: "Today", icon: "📖" },
   { to: "/calendar", label: "Calendar", icon: "🗓️" },
+  { to: "/finance", label: "Finance", icon: "💸" },
   { to: "/views", label: "Views", icon: "🔭" },
   { to: "/settings", label: "Settings", icon: "⚙️" },
 ] as const;

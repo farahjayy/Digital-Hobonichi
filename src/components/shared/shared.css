@@ -4,13 +4,228 @@
   gap: var(--space-4);
 }
 
+.plan-actual-grid .card {
+  margin-top: 0;
+}
+
+.plan-actual-toggle {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.plan-actual-hidden-narrow {
+  display: none;
+}
+
 @media (min-width: 560px) {
   .plan-actual-grid {
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
+
+  .plan-actual-toggle {
+    display: none;
+  }
+
+  .plan-actual-hidden-narrow {
+    display: block;
+  }
 }
 
-.plan-actual-grid .card {
-  margin-top: 0;
+/* ---- schedule timeline (Google-Calendar-style day view) ---- */
+.sched-timeline-wrap {
+  position: relative;
+}
+
+.sched-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--night-soft);
+  color: var(--night);
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.sched-add-btn:active {
+  transform: scale(0.96);
+}
+
+.sched-timeline-scroll {
+  max-height: 340px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border);
+}
+
+.sched-timeline-row {
+  display: flex;
+  position: relative;
+}
+
+.sched-hour-gutter {
+  flex: none;
+  width: 52px;
+  position: relative;
+}
+
+.sched-hour-label {
+  position: absolute;
+  left: 0;
+  right: var(--space-2);
+  transform: translateY(-50%);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sched-timeline-grid {
+  flex: 1;
+  position: relative;
+  background: var(--surface-sunken);
+}
+
+.sched-hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+}
+
+.sched-block {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--night-soft);
+  border-left: 3px solid var(--night);
+  border-radius: 6px;
+  padding: 4px var(--space-2);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.sched-block.dragging {
+  cursor: grabbing;
+  z-index: 5;
+  box-shadow: var(--shadow-card);
+}
+
+.sched-block-label {
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sched-block-time {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- popover (add/edit a single block) ---- */
+.popover-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.35);
+  z-index: 50;
+}
+
+.popover-card {
+  position: fixed;
+  left: var(--space-4);
+  right: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 420px;
+  margin: 0 auto;
+  background: var(--surface-raised);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+  z-index: 51;
+}
+
+.popover-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.popover-actions .night-btn {
+  flex: 1;
+}
+
+.popover-delete {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.popover-cancel {
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin-top: var(--space-3);
+}
+
+/* ---- big choice list (Night Entry mood/energy) ---- */
+.big-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1;
+  justify-content: center;
+}
+
+.big-choice-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  width: 100%;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface-sunken);
+  border: 2px solid transparent;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.big-choice-row:active {
+  transform: scale(0.98);
+}
+
+.big-choice-row.selected {
+  background: color-mix(in srgb, var(--choice-color, var(--night)) 18%, var(--surface-raised));
+  border-color: var(--choice-color, var(--night));
+}
+
+.big-choice-emoji {
+  font-size: 1.6rem;
 }

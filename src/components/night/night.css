@@ -81,6 +81,8 @@
 
 .night-body {
   flex: 1;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -95,6 +97,15 @@
   color: var(--text-muted);
   font-size: 0.9rem;
   margin-bottom: var(--space-4);
+}
+
+/* Lets short steps (mood/energy) center their content and fill the sheet
+   instead of leaving dead space above the Next button. */
+.night-step-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .night-footer {
@@ -187,59 +198,12 @@
   color: var(--danger);
 }
 
-/* ---- schedule block editor ---- */
-.block-form {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
+/* ---- time-block popover form (add/edit) ---- */
 .block-form-times {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
-}
-
-.timeline {
-  position: relative;
-  border-left: 2px solid var(--night-soft);
-  margin-left: var(--space-2);
-  padding-left: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.timeline-block {
-  background: var(--night-soft);
-  border-radius: var(--radius-input);
-  padding: var(--space-2) var(--space-3);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: 44px;
-}
-
-.timeline-block-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.timeline-block-label {
-  font-weight: 700;
-}
-
-.timeline-block-time {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.timeline-block-actions {
-  display: flex;
-  gap: var(--space-1);
+  margin-bottom: var(--space-3);
 }
 
 /* ---- good night moment ---- */

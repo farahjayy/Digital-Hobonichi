@@ -163,9 +163,10 @@ function NightFlow({ onClose }: { onClose: () => void }) {
         <h2 className="night-step-title">{current.title}</h2>
         <p className="night-step-hint">{current.hint}</p>
 
+        <div className="night-step-body">
         {current.id === "mood" ? (
           <MoodPicker
-            bare
+            big
             value={today.day.mood}
             onChange={(mood) => today.patchDay({ mood })}
           />
@@ -173,7 +174,7 @@ function NightFlow({ onClose }: { onClose: () => void }) {
 
         {current.id === "energy" ? (
           <EnergyPicker
-            bare
+            big
             value={today.day.energy}
             onChange={(energy) => today.patchDay({ energy })}
           />
@@ -279,6 +280,7 @@ function NightFlow({ onClose }: { onClose: () => void }) {
             onSave={(notesForToday) => tomorrow.patchDay({ notesForToday })}
           />
         ) : null}
+        </div>
       </div>
 
       <footer className="night-footer">

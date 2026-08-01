@@ -133,6 +133,7 @@ describe("schedule: Plan vs Actual, full CRUD directly on the daily page", () =>
     renderToday();
 
     const plan = planCard();
+    await user.click(within(plan).getByRole("button", { name: "+ Add" }));
     await user.type(within(plan).getByLabelText("What is it?"), "Deep work");
     await user.type(within(plan).getByLabelText("Starts"), "09:00");
     await user.type(within(plan).getByLabelText("Ends"), "11:00");
@@ -142,6 +143,7 @@ describe("schedule: Plan vs Actual, full CRUD directly on the daily page", () =>
     expect(today()?.scheduleActual ?? []).toHaveLength(0);
 
     const actual = actualCard();
+    await user.click(within(actual).getByRole("button", { name: "+ Add" }));
     await user.type(within(actual).getByLabelText("What is it?"), "Deep work (ran short)");
     await user.type(within(actual).getByLabelText("Starts"), "09:15");
     await user.type(within(actual).getByLabelText("Ends"), "10:30");
@@ -152,7 +154,7 @@ describe("schedule: Plan vs Actual, full CRUD directly on the daily page", () =>
     expect(today()?.scheduleActual?.[0]?.label).toBe("Deep work (ran short)");
   });
 
-  test("editing and deleting an existing plan block", async () => {
+  test("tapping an existing block opens a popover to edit or delete it", async () => {
     useJournalStore.getState().updateDay(todayKey(), (d) => ({
       ...d,
       schedulePlan: [{ id: "s1", label: "Gym", start: "07:00", end: "08:00" }],
@@ -161,14 +163,15 @@ describe("schedule: Plan vs Actual, full CRUD directly on the daily page", () =>
     renderToday();
     const plan = planCard();
 
-    await user.click(within(plan).getByRole("button", { name: 'Edit "Gym"' }));
+    await user.click(within(plan).getByRole("button", { name: /Gym, 07:00 to 08:00/ }));
     const labelInput = within(plan).getByLabelText("What is it?");
     await user.clear(labelInput);
     await user.type(labelInput, "Gym (moved)");
     await user.click(within(plan).getByRole("button", { name: "Save block" }));
     expect(today()?.schedulePlan?.[0]?.label).toBe("Gym (moved)");
 
-    await user.click(within(plan).getByRole("button", { name: 'Delete "Gym (moved)"' }));
+    await user.click(within(plan).getByRole("button", { name: /Gym \(moved\), 07:00 to 08:00/ }));
+    await user.click(within(plan).getByRole("button", { name: "Delete block" }));
     expect(today()?.schedulePlan).toHaveLength(0);
   });
 });

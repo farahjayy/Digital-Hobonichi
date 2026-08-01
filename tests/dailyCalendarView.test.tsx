@@ -17,9 +17,10 @@ describe("Daily Calendar view", () => {
     const user = userEvent.setup();
     render(<DailyCalendarView />);
     await user.click(todayCell());
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(within(screen.getByRole("dialog")).getByText("Plan")).toBeInTheDocument();
-    expect(within(screen.getByRole("dialog")).getByText("Actual")).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: "Plan" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: "Actual" })).toBeInTheDocument();
   });
 
   test("adding a block from the sheet persists to that day's schedulePlan", async () => {
@@ -28,7 +29,8 @@ describe("Daily Calendar view", () => {
     await user.click(todayCell());
 
     const dialog = screen.getByRole("dialog");
-    const plan = within(dialog).getByText("Plan").closest("section")!;
+    const plan = within(dialog).getByRole("heading", { name: "Plan" }).closest("section")!;
+    await user.click(within(plan).getByRole("button", { name: "+ Add" }));
     await user.type(within(plan).getByLabelText("What is it?"), "Standup");
     await user.type(within(plan).getByLabelText("Starts"), "09:00");
     await user.type(within(plan).getByLabelText("Ends"), "09:15");
@@ -43,7 +45,8 @@ describe("Daily Calendar view", () => {
     render(<DailyCalendarView />);
     await user.click(todayCell());
     const dialog = screen.getByRole("dialog");
-    const plan = within(dialog).getByText("Plan").closest("section")!;
+    const plan = within(dialog).getByRole("heading", { name: "Plan" }).closest("section")!;
+    await user.click(within(plan).getByRole("button", { name: "+ Add" }));
     await user.type(within(plan).getByLabelText("What is it?"), "Standup");
     await user.type(within(plan).getByLabelText("Starts"), "09:00");
     await user.type(within(plan).getByLabelText("Ends"), "09:15");

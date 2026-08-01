@@ -76,6 +76,7 @@ describe("today wrap-up steps write onto today's record", () => {
     expect(screen.getByRole("heading", { name: "Today's schedule" })).toBeInTheDocument();
 
     const actual = screen.getByRole("heading", { name: "Actual" }).closest("section")!;
+    await user.click(within(actual).getByRole("button", { name: "+ Add" }));
     await user.type(within(actual).getByLabelText("What is it?"), "Gym (ran late)");
     await user.type(within(actual).getByLabelText("Starts"), "07:15");
     await user.type(within(actual).getByLabelText("Ends"), "08:10");
@@ -147,6 +148,7 @@ describe("tomorrow setup steps write onto tomorrow's record", () => {
     renderOverlay();
     await next(user, TODAY_STEPS + 1); // → tomorrowSchedule
     expect(screen.getByRole("heading", { name: "Tomorrow's schedule" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "+ Add" }));
     await user.type(screen.getByLabelText("What is it?"), "Gym");
     await user.type(screen.getByLabelText("Starts"), "07:00");
     await user.type(screen.getByLabelText("Ends"), "08:00");

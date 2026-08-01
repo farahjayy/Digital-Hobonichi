@@ -189,6 +189,34 @@ describe("finance", () => {
     expect(remaining[0]?.id).toBe(second!.id);
   });
 
+  test("importFinanceEntries groups entries into their respective month buckets", () => {
+    useJournalStore.getState().importFinanceEntries([
+      { date: "2026-07-20", amount: 7, category: "food", note: "nasi goreng" },
+      { date: "2026-07-21", amount: 16, category: "food", note: "hafiz lunch" },
+      { date: "2026-08-01", amount: 5, category: "food", note: "different month" },
+    ]);
+    const finance = useJournalStore.getState().journal!.finance;
+    expect(finance["2026-07"]?.entries).toHaveLength(2);
+    expect(finance["2026-08"]?.entries).toHaveLength(1);
+  });
+
+  test("importFinanceEntries appends to entries already in that month", () => {
+    useJournalStore.getState().addFinanceEntry("2026-07", {
+      date: "2026-07-01",
+      amount: 1,
+      category: "existing",
+    });
+    useJournalStore.getState().importFinanceEntries([
+      { date: "2026-07-20", amount: 7, category: "food" },
+    ]);
+    expect(useJournalStore.getState().journal!.finance["2026-07"]!.entries).toHaveLength(2);
+  });
+
+  test("importFinanceEntries with an empty array is a no-op", () => {
+    useJournalStore.getState().importFinanceEntries([]);
+    expect(useJournalStore.getState().journal!.finance).toEqual({});
+  });
+
   test("finance entries persist across reboot", async () => {
     useJournalStore.getState().addFinanceEntry("2026-07", {
       date: "2026-07-01",

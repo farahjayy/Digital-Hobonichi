@@ -8,6 +8,7 @@ import {
   type Journal,
   type Settings,
 } from "../lib/model";
+import { monthKeyOfDay } from "../lib/finance";
 
 const PERSIST_DEBOUNCE_MS = 1000;
 
@@ -30,6 +31,8 @@ export interface JournalState {
     patch: Partial<Omit<FinanceEntry, "id">>,
   ) => void;
   deleteFinanceEntry: (monthKey: string, id: string) => void;
+  /** Bulk-add finance entries, grouped into their respective month buckets. */
+  importFinanceEntries: (entries: Omit<FinanceEntry, "id">[]) => void;
   /** Replace the whole journal (sync merge / import). Persists immediately. */
   replaceJournal: (journal: Journal) => void;
 }
@@ -217,6 +220,23 @@ export const useJournalStore = create<JournalState>((set, get) => ({
         },
       },
     });
+    schedulePersist(() => get().journal);
+  },
+
+  importFinanceEntries: (entries) => {
+    const { journal } = get();
+    if (!journal || entries.length === 0) return;
+    const now = new Date().toISOString();
+    const finance = { ...journal.finance };
+    for (const entry of entries) {
+      const key = monthKeyOfDay(entry.date);
+      const month = finance[key] ?? { entries: [], updatedAt: now };
+      finance[key] = {
+        entries: [...month.entries, { ...entry, id: newId() }],
+        updatedAt: now,
+      };
+    }
+    set({ journal: { ...journal, finance } });
     schedulePersist(() => get().journal);
   },
 

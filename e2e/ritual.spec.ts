@@ -39,6 +39,7 @@ test("nightly ritual round-trip", async ({ page }) => {
   // --- night entry: tomorrow's schedule block ---
   await nextButton.click();
   await expect(nightSheet.getByRole("heading", { name: "Tomorrow's schedule" })).toBeVisible();
+  await nightSheet.getByRole("button", { name: "+ Add" }).click();
   await nightSheet.getByLabel("What is it?").fill("Deep work");
   await nightSheet.getByLabel("Starts").fill("09:00");
   await nightSheet.getByLabel("Ends").fill("11:00");
@@ -78,15 +79,19 @@ test("schedule and meals are CRUD-editable directly on the daily page", async ({
   await page.goto("/");
 
   const planCard = page.locator("section", { has: page.getByRole("heading", { name: "Plan" }) });
+  await planCard.getByRole("button", { name: "+ Add" }).click();
   await planCard.getByLabel("What is it?").fill("Team sync");
   await planCard.getByLabel("Starts").fill("10:00");
   await planCard.getByLabel("Ends").fill("10:30");
   await planCard.getByRole("button", { name: "Add block" }).click();
   await expect(planCard.getByText("Team sync")).toBeVisible();
 
+  // Mobile viewport: the Plan/Actual toggle shows one side at a time.
+  await page.getByRole("button", { name: "Actual", exact: true }).click();
   const actualCard = page.locator("section", {
     has: page.getByRole("heading", { name: "Actual" }),
   });
+  await actualCard.getByRole("button", { name: "+ Add" }).click();
   await actualCard.getByLabel("What is it?").fill("Team sync (ran over)");
   await actualCard.getByLabel("Starts").fill("10:00");
   await actualCard.getByLabel("Ends").fill("10:45");
@@ -94,6 +99,7 @@ test("schedule and meals are CRUD-editable directly on the daily page", async ({
   await expect(actualCard.getByText("Team sync (ran over)")).toBeVisible();
 
   // The plan block is untouched by editing the actual block.
+  await page.getByRole("button", { name: "Plan", exact: true }).click();
   await expect(planCard.getByText("Team sync", { exact: true })).toBeVisible();
 
   await page.getByLabel("Breakfast plan").fill("Overnight oats");
@@ -120,6 +126,7 @@ test("Daily Calendar adjusts a day's schedule directly", async ({ page }) => {
   const planCard = page
     .getByRole("dialog")
     .locator("section", { has: page.getByRole("heading", { name: "Plan" }) });
+  await planCard.getByRole("button", { name: "+ Add" }).click();
   await planCard.getByLabel("What is it?").fill("Dentist");
   await planCard.getByLabel("Starts").fill("14:00");
   await planCard.getByLabel("Ends").fill("15:00");
@@ -143,7 +150,8 @@ test("Daily Calendar adjusts a day's schedule directly", async ({ page }) => {
  * shorthand.
  */
 test("Finance page: quick add, filter, and delete", async ({ page }) => {
-  await page.goto("/#/finance");
+  await page.goto("/");
+  await page.getByRole("link", { name: /Finance/ }).click();
   await expect(page.getByRole("heading", { name: "Finance" })).toBeVisible();
 
   const quickInput = page.getByLabel("Quick add: amount, description, category");
@@ -157,4 +165,19 @@ test("Finance page: quick add, filter, and delete", async ({ page }) => {
 
   await page.getByRole("button", { name: /Delete entry: nasi lemak/ }).click();
   await expect(page.getByText("Nothing logged here yet.")).toBeVisible();
+});
+
+test("Finance: paste multi-day notes and import them in one go", async ({ page }) => {
+  await page.goto("/#/finance");
+  await page.getByRole("button", { name: "Paste from notes" }).click();
+
+  await page
+    .getByLabel("Paste finance notes")
+    .fill("20 July, Monday\n7, nasi goreng, food\n3.5, jagung, food");
+  await expect(page.getByText("Found 2 entries.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Import 2 entries" }).click();
+  await expect(page.getByText("Imported 2 entries.")).toBeVisible();
+  await expect(page.getByText("nasi goreng", { exact: true })).toBeVisible();
+  await expect(page.getByText("jagung", { exact: true })).toBeVisible();
 });
