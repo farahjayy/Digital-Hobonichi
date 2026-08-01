@@ -4,6 +4,7 @@ import {
   createSeedJournal,
   newId,
   type DayEntry,
+  type FinanceEntry,
   type Journal,
   type Settings,
 } from "../lib/model";
@@ -21,6 +22,14 @@ export interface JournalState {
   renameHabit: (id: string, name: string) => void;
   setHabitArchived: (id: string, archived: boolean) => void;
   setTheme: (theme: Settings["theme"]) => void;
+  /** Add a finance entry to the given "YYYY-MM" month bucket. */
+  addFinanceEntry: (monthKey: string, entry: Omit<FinanceEntry, "id">) => void;
+  updateFinanceEntry: (
+    monthKey: string,
+    id: string,
+    patch: Partial<Omit<FinanceEntry, "id">>,
+  ) => void;
+  deleteFinanceEntry: (monthKey: string, id: string) => void;
   /** Replace the whole journal (sync merge / import). Persists immediately. */
   replaceJournal: (journal: Journal) => void;
 }
@@ -146,6 +155,66 @@ export const useJournalStore = create<JournalState>((set, get) => ({
       journal: {
         ...journal,
         settings: { theme, updatedAt: new Date().toISOString() },
+      },
+    });
+    schedulePersist(() => get().journal);
+  },
+
+  addFinanceEntry: (monthKey, entry) => {
+    const { journal } = get();
+    if (!journal) return;
+    const now = new Date().toISOString();
+    const month = journal.finance[monthKey] ?? { entries: [], updatedAt: now };
+    set({
+      journal: {
+        ...journal,
+        finance: {
+          ...journal.finance,
+          [monthKey]: {
+            entries: [...month.entries, { ...entry, id: newId() }],
+            updatedAt: now,
+          },
+        },
+      },
+    });
+    schedulePersist(() => get().journal);
+  },
+
+  updateFinanceEntry: (monthKey, id, patch) => {
+    const { journal } = get();
+    const month = journal?.finance[monthKey];
+    if (!journal || !month) return;
+    const now = new Date().toISOString();
+    set({
+      journal: {
+        ...journal,
+        finance: {
+          ...journal.finance,
+          [monthKey]: {
+            entries: month.entries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+            updatedAt: now,
+          },
+        },
+      },
+    });
+    schedulePersist(() => get().journal);
+  },
+
+  deleteFinanceEntry: (monthKey, id) => {
+    const { journal } = get();
+    const month = journal?.finance[monthKey];
+    if (!journal || !month) return;
+    const now = new Date().toISOString();
+    set({
+      journal: {
+        ...journal,
+        finance: {
+          ...journal.finance,
+          [monthKey]: {
+            entries: month.entries.filter((e) => e.id !== id),
+            updatedAt: now,
+          },
+        },
       },
     });
     schedulePersist(() => get().journal);

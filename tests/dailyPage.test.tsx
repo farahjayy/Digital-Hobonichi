@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { DailyPage } from "../src/components/daily/DailyPage";
@@ -19,6 +19,13 @@ function renderToday() {
 }
 
 const today = () => useJournalStore.getState().journal!.days[todayKey()];
+
+function planCard() {
+  return screen.getByRole("heading", { name: "Plan" }).closest("section")!;
+}
+function actualCard() {
+  return screen.getByRole("heading", { name: "Actual" }).closest("section")!;
+}
 
 beforeEach(bootFreshStore);
 
@@ -75,6 +82,15 @@ describe("autosave text fields", () => {
     await user.type(screen.getByPlaceholderText("Something small counts."), "Tea");
     await waitFor(() => expect(today()?.gratefulFor).toBe("Tea"), { timeout: 2000 });
   });
+
+  test("notes for today is directly editable on the daily page (CRUD, not read-only)", async () => {
+    const user = userEvent.setup();
+    renderToday();
+    const box = screen.getByPlaceholderText("A gentle reminder, an intention, anything.");
+    await user.type(box, "Take it slow.");
+    await user.tab();
+    expect(today()?.notesForToday).toBe("Take it slow.");
+  });
 });
 
 describe("habits on the daily page", () => {
@@ -101,16 +117,74 @@ describe("habits on the daily page", () => {
   });
 });
 
-describe("night-planned content renders read-only", () => {
-  test("schedule and notes from last night appear on the page", () => {
+describe("schedule: Plan vs Actual, full CRUD directly on the daily page", () => {
+  test("a plan block set the night before renders in the Plan editor's timeline", () => {
     useJournalStore.getState().updateDay(todayKey(), (d) => ({
       ...d,
-      schedule: [{ id: "s1", label: "Morning walk", start: "07:30", end: "08:00" }],
-      notesForToday: "Take it slow.",
+      schedulePlan: [{ id: "s1", label: "Morning walk", start: "07:30", end: "08:00" }],
     }));
     renderToday();
-    expect(screen.getByText("Morning walk")).toBeInTheDocument();
-    expect(screen.getByText("07:30–08:00")).toBeInTheDocument();
-    expect(screen.getByText("Take it slow.")).toBeInTheDocument();
+    expect(within(planCard()).getByText("Morning walk")).toBeInTheDocument();
+    expect(within(planCard()).getByText("07:30–08:00")).toBeInTheDocument();
+  });
+
+  test("adding a block to Actual does not touch Plan, and vice versa", async () => {
+    const user = userEvent.setup();
+    renderToday();
+
+    const plan = planCard();
+    await user.type(within(plan).getByLabelText("What is it?"), "Deep work");
+    await user.type(within(plan).getByLabelText("Starts"), "09:00");
+    await user.type(within(plan).getByLabelText("Ends"), "11:00");
+    await user.click(within(plan).getByRole("button", { name: "Add block" }));
+
+    expect(today()?.schedulePlan).toHaveLength(1);
+    expect(today()?.scheduleActual ?? []).toHaveLength(0);
+
+    const actual = actualCard();
+    await user.type(within(actual).getByLabelText("What is it?"), "Deep work (ran short)");
+    await user.type(within(actual).getByLabelText("Starts"), "09:15");
+    await user.type(within(actual).getByLabelText("Ends"), "10:30");
+    await user.click(within(actual).getByRole("button", { name: "Add block" }));
+
+    expect(today()?.schedulePlan).toHaveLength(1);
+    expect(today()?.scheduleActual).toHaveLength(1);
+    expect(today()?.scheduleActual?.[0]?.label).toBe("Deep work (ran short)");
+  });
+
+  test("editing and deleting an existing plan block", async () => {
+    useJournalStore.getState().updateDay(todayKey(), (d) => ({
+      ...d,
+      schedulePlan: [{ id: "s1", label: "Gym", start: "07:00", end: "08:00" }],
+    }));
+    const user = userEvent.setup();
+    renderToday();
+    const plan = planCard();
+
+    await user.click(within(plan).getByRole("button", { name: 'Edit "Gym"' }));
+    const labelInput = within(plan).getByLabelText("What is it?");
+    await user.clear(labelInput);
+    await user.type(labelInput, "Gym (moved)");
+    await user.click(within(plan).getByRole("button", { name: "Save block" }));
+    expect(today()?.schedulePlan?.[0]?.label).toBe("Gym (moved)");
+
+    await user.click(within(plan).getByRole("button", { name: 'Delete "Gym (moved)"' }));
+    expect(today()?.schedulePlan).toHaveLength(0);
+  });
+});
+
+describe("meals: Plan vs Actual, both editable on the daily page", () => {
+  test("plan and actual meal fields save independently", async () => {
+    const user = userEvent.setup();
+    renderToday();
+
+    await user.type(screen.getByLabelText("Breakfast plan"), "Overnight oats");
+    await user.tab();
+    expect(today()?.mealPlan?.breakfast).toBe("Overnight oats");
+
+    await user.type(screen.getByLabelText("Breakfast"), "Toast instead");
+    await user.tab();
+    expect(today()?.meals?.breakfast).toBe("Toast instead");
+    expect(today()?.mealPlan?.breakfast).toBe("Overnight oats"); // untouched
   });
 });

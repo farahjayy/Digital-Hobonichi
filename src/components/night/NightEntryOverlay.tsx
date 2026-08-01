@@ -2,9 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Sheet } from "../ui/Sheet";
 import { NightStepper } from "./NightStepper";
 import { TomorrowTodos } from "./TomorrowTodos";
-import { ScheduleBlockEditor } from "./ScheduleBlockEditor";
-import { MealPlanFields } from "./MealPlanFields";
-import { CatchUpStep } from "./CatchUpStep";
+import { MoodPicker } from "../daily/MoodPicker";
+import { EnergyPicker } from "../daily/EnergyPicker";
+import { TodoList } from "../daily/TodoList";
+import { HabitChecks } from "../daily/HabitChecks";
+import { PlanVsActualSchedule } from "../shared/PlanVsActualSchedule";
+import { ScheduleBlockEditor } from "../shared/ScheduleBlockEditor";
+import { MealsActualFields } from "../shared/MealsActualFields";
+import { MealsPlanFields } from "../shared/MealsPlanFields";
 import { AutosaveTextArea } from "../ui/AutosaveTextArea";
 import { useDay } from "../../hooks/useDay";
 import { formatDayHeader, todayKey, tomorrowKey } from "../../lib/dates";
@@ -25,13 +30,88 @@ export function NightEntryOverlay({ open, onClose }: NightEntryOverlayProps) {
   );
 }
 
-type StepId = "todos" | "schedule" | "meals" | "notes" | "catchup";
+type Phase = "Today wrap-up" | "Tomorrow setup";
+
+type StepId =
+  | "mood"
+  | "energy"
+  | "todos"
+  | "schedule"
+  | "meals"
+  | "habits"
+  | "journal"
+  | "gratitude"
+  | "tomorrowTodos"
+  | "tomorrowSchedule"
+  | "tomorrowMeals"
+  | "tomorrowNotes";
 
 interface StepDef {
   id: StepId;
+  phase: Phase;
   title: string;
   hint: string;
 }
+
+const STEPS: StepDef[] = [
+  { id: "mood", phase: "Today wrap-up", title: "Mood", hint: "How was today, overall?" },
+  { id: "energy", phase: "Today wrap-up", title: "Energy", hint: "How much did you have?" },
+  {
+    id: "todos",
+    phase: "Today wrap-up",
+    title: "Today's to-dos",
+    hint: "Check off what got done.",
+  },
+  {
+    id: "schedule",
+    phase: "Today wrap-up",
+    title: "Today's schedule",
+    hint: "Log what actually happened, next to the plan.",
+  },
+  {
+    id: "meals",
+    phase: "Today wrap-up",
+    title: "What I actually ate",
+    hint: "Freeform is fine.",
+  },
+  { id: "habits", phase: "Today wrap-up", title: "Habits", hint: "Check off today's rhythms." },
+  {
+    id: "journal",
+    phase: "Today wrap-up",
+    title: "What happened today",
+    hint: "How did today go?",
+  },
+  {
+    id: "gratitude",
+    phase: "Today wrap-up",
+    title: "Grateful for",
+    hint: "Something small counts.",
+  },
+  {
+    id: "tomorrowTodos",
+    phase: "Tomorrow setup",
+    title: "Tomorrow's to-dos",
+    hint: "The one ritual that matters — what would make tomorrow feel good?",
+  },
+  {
+    id: "tomorrowSchedule",
+    phase: "Tomorrow setup",
+    title: "Tomorrow's schedule",
+    hint: "Rough blocks, not a cage.",
+  },
+  {
+    id: "tomorrowMeals",
+    phase: "Tomorrow setup",
+    title: "Tomorrow's meal plan",
+    hint: "Future you will thank you.",
+  },
+  {
+    id: "tomorrowNotes",
+    phase: "Tomorrow setup",
+    title: "Notes for tomorrow",
+    hint: "Anything tomorrow-you should know?",
+  },
+];
 
 function NightFlow({ onClose }: { onClose: () => void }) {
   const today = useDay(todayKey());
@@ -40,46 +120,8 @@ function NightFlow({ onClose }: { onClose: () => void }) {
   const [goodnight, setGoodnight] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
 
-  // Freeze the catch-up decision at open so the step doesn't vanish mid-typing.
-  const [catchUp] = useState(() => ({
-    whatHappened: !today.day.whatHappened?.trim(),
-    gratefulFor: !today.day.gratefulFor?.trim(),
-  }));
-
-  const steps: StepDef[] = [
-    {
-      id: "todos",
-      title: "Tomorrow's to-dos",
-      hint: "The one ritual that matters — what would make tomorrow feel good?",
-    },
-    {
-      id: "schedule",
-      title: "Tomorrow's schedule",
-      hint: "Rough blocks, not a cage.",
-    },
-    {
-      id: "meals",
-      title: "Tomorrow's meal plan",
-      hint: "Future you will thank you.",
-    },
-    {
-      id: "notes",
-      title: "Notes for tomorrow",
-      hint: "Anything tomorrow-you should know?",
-    },
-    ...(catchUp.whatHappened || catchUp.gratefulFor
-      ? [
-          {
-            id: "catchup" as const,
-            title: "Before you sleep…",
-            hint: "Today's page has a little space left.",
-          },
-        ]
-      : []),
-  ];
-
-  const isLast = step === steps.length - 1;
-  const current = steps[step]!;
+  const isLast = step === STEPS.length - 1;
+  const current = STEPS[step]!;
 
   useEffect(() => {
     bodyRef.current?.scrollTo?.({ top: 0 });
@@ -98,7 +140,11 @@ function NightFlow({ onClose }: { onClose: () => void }) {
       <header className="night-header">
         <div className="night-title">
           Night entry 🌙
-          <span className="night-date">Planning {formatDayHeader(tomorrowKey())}</span>
+          <span className="night-date">
+            {current.phase === "Today wrap-up"
+              ? `Wrapping up ${formatDayHeader(todayKey())}`
+              : `Planning ${formatDayHeader(tomorrowKey())}`}
+          </span>
         </div>
         <button
           type="button"
@@ -110,13 +156,91 @@ function NightFlow({ onClose }: { onClose: () => void }) {
         </button>
       </header>
 
-      <NightStepper stepCount={steps.length} current={step} />
+      <p className="night-phase-label">{current.phase}</p>
+      <NightStepper stepCount={STEPS.length} current={step} />
 
       <div className="night-body" ref={bodyRef}>
         <h2 className="night-step-title">{current.title}</h2>
         <p className="night-step-hint">{current.hint}</p>
 
+        {current.id === "mood" ? (
+          <MoodPicker
+            bare
+            value={today.day.mood}
+            onChange={(mood) => today.patchDay({ mood })}
+          />
+        ) : null}
+
+        {current.id === "energy" ? (
+          <EnergyPicker
+            bare
+            value={today.day.energy}
+            onChange={(energy) => today.patchDay({ energy })}
+          />
+        ) : null}
+
         {current.id === "todos" ? (
+          <TodoList
+            bare
+            idPrefix="night-today-todo"
+            todos={today.day.todos ?? []}
+            onChange={(todos) => today.patchDay({ todos })}
+          />
+        ) : null}
+
+        {current.id === "schedule" ? (
+          <PlanVsActualSchedule
+            idPrefix="night-today-schedule"
+            plan={today.day.schedulePlan ?? []}
+            actual={today.day.scheduleActual ?? []}
+            onChangePlan={(schedulePlan) => today.patchDay({ schedulePlan })}
+            onChangeActual={(scheduleActual) => today.patchDay({ scheduleActual })}
+          />
+        ) : null}
+
+        {current.id === "meals" ? (
+          <MealsActualFields
+            idPrefix="night-today-meals"
+            meals={today.day.meals}
+            onSaveField={(key, value) =>
+              today.updateDay((d) => ({ ...d, meals: { ...d.meals, [key]: value } }))
+            }
+          />
+        ) : null}
+
+        {current.id === "habits" ? (
+          <HabitChecks
+            bare
+            habitStates={today.day.habits}
+            onToggle={(habitId, done) =>
+              today.updateDay((d) => ({ ...d, habits: { ...d.habits, [habitId]: done } }))
+            }
+          />
+        ) : null}
+
+        {current.id === "journal" ? (
+          <AutosaveTextArea
+            id="night-what-happened"
+            label="What happened today"
+            hideLabel
+            placeholder="How did today go?"
+            value={today.day.whatHappened ?? ""}
+            onSave={(whatHappened) => today.patchDay({ whatHappened })}
+          />
+        ) : null}
+
+        {current.id === "gratitude" ? (
+          <AutosaveTextArea
+            id="night-grateful-for"
+            label="Grateful for"
+            hideLabel
+            placeholder="Something small counts."
+            value={today.day.gratefulFor ?? ""}
+            onSave={(gratefulFor) => today.patchDay({ gratefulFor })}
+          />
+        ) : null}
+
+        {current.id === "tomorrowTodos" ? (
           <TomorrowTodos
             todos={tomorrow.day.todos ?? []}
             leftovers={leftovers}
@@ -124,15 +248,17 @@ function NightFlow({ onClose }: { onClose: () => void }) {
           />
         ) : null}
 
-        {current.id === "schedule" ? (
+        {current.id === "tomorrowSchedule" ? (
           <ScheduleBlockEditor
-            schedule={tomorrow.day.schedule ?? []}
-            onChange={(schedule) => tomorrow.patchDay({ schedule })}
+            idPrefix="night-tomorrow-schedule"
+            schedule={tomorrow.day.schedulePlan ?? []}
+            onChange={(schedulePlan) => tomorrow.patchDay({ schedulePlan })}
           />
         ) : null}
 
-        {current.id === "meals" ? (
-          <MealPlanFields
+        {current.id === "tomorrowMeals" ? (
+          <MealsPlanFields
+            idPrefix="night-tomorrow-meals"
             mealPlan={tomorrow.day.mealPlan}
             onSaveField={(key, value) =>
               tomorrow.updateDay((d) => ({
@@ -143,25 +269,14 @@ function NightFlow({ onClose }: { onClose: () => void }) {
           />
         ) : null}
 
-        {current.id === "notes" ? (
+        {current.id === "tomorrowNotes" ? (
           <AutosaveTextArea
-            id="notes-for-tomorrow"
+            id="night-notes-for-tomorrow"
             label="Notes for tomorrow"
             hideLabel
             placeholder="A gentle reminder, an intention, anything."
             value={tomorrow.day.notesForToday ?? ""}
             onSave={(notesForToday) => tomorrow.patchDay({ notesForToday })}
-          />
-        ) : null}
-
-        {current.id === "catchup" ? (
-          <CatchUpStep
-            showWhatHappened={catchUp.whatHappened}
-            showGratefulFor={catchUp.gratefulFor}
-            whatHappened={today.day.whatHappened ?? ""}
-            gratefulFor={today.day.gratefulFor ?? ""}
-            onSaveWhatHappened={(whatHappened) => today.patchDay({ whatHappened })}
-            onSaveGratefulFor={(gratefulFor) => today.patchDay({ gratefulFor })}
           />
         ) : null}
       </div>

@@ -121,3 +121,82 @@ describe("settings and replaceJournal", () => {
     expect(stored?.days["2026-01-01"]?.whatHappened).toBe("New year");
   });
 });
+
+describe("finance", () => {
+  test("addFinanceEntry creates the month bucket on first use", () => {
+    useJournalStore.getState().addFinanceEntry("2026-07", {
+      date: "2026-07-03",
+      amount: 15,
+      category: "Food",
+      note: "Lunch",
+    });
+    const month = useJournalStore.getState().journal?.finance["2026-07"];
+    expect(month?.entries).toHaveLength(1);
+    expect(month?.entries[0]).toMatchObject({ amount: 15, category: "Food" });
+    expect(typeof month?.entries[0]?.id).toBe("string");
+  });
+
+  test("addFinanceEntry appends to an existing month and stamps updatedAt", () => {
+    useJournalStore.getState().addFinanceEntry("2026-07", {
+      date: "2026-07-01",
+      amount: 10,
+      category: "Food",
+    });
+    const before = useJournalStore.getState().journal!.finance["2026-07"]!.updatedAt;
+    useJournalStore.getState().addFinanceEntry("2026-07", {
+      date: "2026-07-02",
+      amount: 20,
+      category: "Transport",
+    });
+    const month = useJournalStore.getState().journal!.finance["2026-07"]!;
+    expect(month.entries).toHaveLength(2);
+    expect(Date.parse(month.updatedAt)).toBeGreaterThanOrEqual(Date.parse(before));
+  });
+
+  test("updateFinanceEntry patches only the matching entry", () => {
+    useJournalStore.getState().addFinanceEntry("2026-07", {
+      date: "2026-07-01",
+      amount: 10,
+      category: "Food",
+    });
+    const id = useJournalStore.getState().journal!.finance["2026-07"]!.entries[0]!.id;
+    useJournalStore.getState().updateFinanceEntry("2026-07", id, { amount: 12.5 });
+    const entry = useJournalStore.getState().journal!.finance["2026-07"]!.entries[0]!;
+    expect(entry.amount).toBe(12.5);
+    expect(entry.category).toBe("Food");
+  });
+
+  test("updateFinanceEntry on a nonexistent month or id is a no-op", () => {
+    useJournalStore.getState().updateFinanceEntry("2099-01", "missing", { amount: 1 });
+    expect(useJournalStore.getState().journal?.finance["2099-01"]).toBeUndefined();
+  });
+
+  test("deleteFinanceEntry removes only that entry", () => {
+    useJournalStore.getState().addFinanceEntry("2026-07", {
+      date: "2026-07-01",
+      amount: 10,
+      category: "Food",
+    });
+    useJournalStore.getState().addFinanceEntry("2026-07", {
+      date: "2026-07-02",
+      amount: 20,
+      category: "Transport",
+    });
+    const [first, second] = useJournalStore.getState().journal!.finance["2026-07"]!.entries;
+    useJournalStore.getState().deleteFinanceEntry("2026-07", first!.id);
+    const remaining = useJournalStore.getState().journal!.finance["2026-07"]!.entries;
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0]?.id).toBe(second!.id);
+  });
+
+  test("finance entries persist across reboot", async () => {
+    useJournalStore.getState().addFinanceEntry("2026-07", {
+      date: "2026-07-01",
+      amount: 10,
+      category: "Food",
+    });
+    await flushJournalPersist();
+    const stored = await loadJournal();
+    expect(stored?.finance["2026-07"]?.entries).toHaveLength(1);
+  });
+});

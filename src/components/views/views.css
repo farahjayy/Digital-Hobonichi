@@ -4,6 +4,12 @@
   margin-bottom: var(--space-4);
 }
 
+.views-hint {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin: calc(var(--space-4) * -1) 0 var(--space-4) 0;
+}
+
 /* ---- Views hub ---- */
 .hub-grid {
   display: grid;

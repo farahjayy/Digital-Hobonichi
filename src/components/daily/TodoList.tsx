@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Card } from "../ui/Card";
 import { Checkbox } from "../ui/Checkbox";
 import { newId, type Todo } from "../../lib/model";
@@ -7,9 +7,13 @@ import "./daily.css";
 interface TodoListProps {
   todos: Todo[];
   onChange: (todos: Todo[]) => void;
+  /** Skip the Card wrapper — for embedding inside a step that already has a title. */
+  bare?: boolean;
+  /** Unique per instance so the add-todo input id doesn't collide with another TodoList on screen. */
+  idPrefix?: string;
 }
 
-export function TodoList({ todos, onChange }: TodoListProps) {
+export function TodoList({ todos, onChange, bare, idPrefix = "todo" }: TodoListProps) {
   const [draft, setDraft] = useState("");
 
   const addTodo = () => {
@@ -23,8 +27,10 @@ export function TodoList({ todos, onChange }: TodoListProps) {
     onChange(todos.map((t) => (t.id === id ? { ...t, done } : t)));
   };
 
-  return (
-    <Card title="Today's to-dos">
+  const inputId = `${idPrefix}-add-input`;
+
+  const body: ReactNode = (
+    <>
       {todos.length === 0 ? (
         <p className="todo-hint">Nothing planned — add something, or plan tonight 🌙</p>
       ) : (
@@ -48,11 +54,11 @@ export function TodoList({ todos, onChange }: TodoListProps) {
           addTodo();
         }}
       >
-        <label htmlFor="todo-add-input" className="visually-hidden">
+        <label htmlFor={inputId} className="visually-hidden">
           Add a to-do
         </label>
         <input
-          id="todo-add-input"
+          id={inputId}
           className="text-input"
           value={draft}
           placeholder="Add a to-do…"
@@ -62,6 +68,8 @@ export function TodoList({ todos, onChange }: TodoListProps) {
           +
         </button>
       </form>
-    </Card>
+    </>
   );
+
+  return bare ? body : <Card title="Today's to-dos">{body}</Card>;
 }

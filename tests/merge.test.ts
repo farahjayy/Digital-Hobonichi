@@ -171,3 +171,71 @@ describe("mergeJournals — settings & habits", () => {
     expect(result.merged.version).toBe(1);
   });
 });
+
+describe("mergeJournals — finance", () => {
+  test("newer month bucket wins as one section", () => {
+    const local = baseJournal();
+    const remote = baseJournal();
+    local.finance["2026-07"] = {
+      entries: [{ id: "f1", date: "2026-07-01", amount: 10, category: "Food" }],
+      updatedAt: T1,
+    };
+    remote.finance["2026-07"] = {
+      entries: [
+        { id: "f1", date: "2026-07-01", amount: 10, category: "Food" },
+        { id: "f2", date: "2026-07-02", amount: 5, category: "Transport" },
+      ],
+      updatedAt: T3,
+    };
+    const result = mergeJournals(local, remote);
+    expect(result.merged.finance["2026-07"]?.entries).toHaveLength(2);
+    expect(result.changedVsLocal).toBe(true);
+    expect(result.changedVsRemote).toBe(false);
+  });
+
+  test("months present on only one side are kept from that side", () => {
+    const local = baseJournal();
+    const remote = baseJournal();
+    local.finance["2026-06"] = {
+      entries: [{ id: "f1", date: "2026-06-01", amount: 20, category: "Bills" }],
+      updatedAt: T1,
+    };
+    remote.finance["2026-07"] = {
+      entries: [{ id: "f2", date: "2026-07-01", amount: 8, category: "Food" }],
+      updatedAt: T1,
+    };
+    const result = mergeJournals(local, remote);
+    expect(Object.keys(result.merged.finance).sort()).toEqual(["2026-06", "2026-07"]);
+    expect(result.changedVsLocal).toBe(true);
+    expect(result.changedVsRemote).toBe(true);
+  });
+
+  test("finance merges independently from days and habits in the same pass", () => {
+    const local = baseJournal();
+    const remote = baseJournal();
+    local.finance["2026-07"] = {
+      entries: [{ id: "f1", date: "2026-07-01", amount: 10, category: "Food" }],
+      updatedAt: T3,
+    };
+    remote.finance["2026-07"] = {
+      entries: [{ id: "f9", date: "2026-07-05", amount: 99, category: "Shopping" }],
+      updatedAt: T1,
+    };
+    remote.days["2026-07-10"] = day({ mood: "great" }, T3);
+    const result = mergeJournals(local, remote);
+    expect(result.merged.finance["2026-07"]?.entries[0]?.id).toBe("f1");
+    expect(result.merged.days["2026-07-10"]?.mood).toBe("great");
+  });
+
+  test("identical finance sections change nothing", () => {
+    const local = baseJournal();
+    local.finance["2026-07"] = {
+      entries: [{ id: "f1", date: "2026-07-01", amount: 10, category: "Food" }],
+      updatedAt: T1,
+    };
+    const remote = structuredClone(local);
+    const result = mergeJournals(local, remote);
+    expect(result.changedVsLocal).toBe(false);
+    expect(result.changedVsRemote).toBe(false);
+  });
+});

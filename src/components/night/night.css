@@ -43,6 +43,16 @@
   background: var(--surface-sunken);
 }
 
+.night-phase-label {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--night);
+  margin-bottom: var(--space-2);
+}
+
 .night-dots {
   display: flex;
   justify-content: center;

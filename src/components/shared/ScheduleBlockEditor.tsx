@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { newId, type ScheduleBlock } from "../../lib/model";
-import "./night.css";
+import "../night/night.css";
 
 interface ScheduleBlockEditorProps {
   schedule: ScheduleBlock[];
   onChange: (schedule: ScheduleBlock[]) => void;
+  emptyHint?: string;
+  /** Unique per instance so form input ids don't collide when two editors (e.g. Plan + Actual) render together. */
+  idPrefix: string;
 }
 
 function minutesOf(time: string): number {
@@ -18,7 +21,13 @@ function blockHeight(block: ScheduleBlock): number {
   return Math.min(Math.max(duration * 0.8, 44), 200);
 }
 
-export function ScheduleBlockEditor({ schedule, onChange }: ScheduleBlockEditorProps) {
+/** Full CRUD editor for a list of schedule blocks: add, edit, delete, timeline view. */
+export function ScheduleBlockEditor({
+  schedule,
+  onChange,
+  emptyHint = "No blocks yet — a loose plan is plenty.",
+  idPrefix,
+}: ScheduleBlockEditorProps) {
   const [label, setLabel] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -60,6 +69,7 @@ export function ScheduleBlockEditor({ schedule, onChange }: ScheduleBlockEditorP
   };
 
   const sorted = [...schedule].sort((a, b) => a.start.localeCompare(b.start));
+  const formIdPrefix = `${idPrefix}-${editingId ?? "new"}`;
 
   return (
     <div>
@@ -71,11 +81,11 @@ export function ScheduleBlockEditor({ schedule, onChange }: ScheduleBlockEditorP
         }}
       >
         <div>
-          <label htmlFor="block-label" className="field-label">
+          <label htmlFor={`block-label-${formIdPrefix}`} className="field-label">
             What is it?
           </label>
           <input
-            id="block-label"
+            id={`block-label-${formIdPrefix}`}
             className="text-input"
             value={label}
             placeholder="e.g. Deep work, Gym, Dinner with Mum"
@@ -84,11 +94,11 @@ export function ScheduleBlockEditor({ schedule, onChange }: ScheduleBlockEditorP
         </div>
         <div className="block-form-times">
           <div>
-            <label htmlFor="block-start" className="field-label">
+            <label htmlFor={`block-start-${formIdPrefix}`} className="field-label">
               Starts
             </label>
             <input
-              id="block-start"
+              id={`block-start-${formIdPrefix}`}
               className="text-input"
               type="time"
               value={start}
@@ -96,11 +106,11 @@ export function ScheduleBlockEditor({ schedule, onChange }: ScheduleBlockEditorP
             />
           </div>
           <div>
-            <label htmlFor="block-end" className="field-label">
+            <label htmlFor={`block-end-${formIdPrefix}`} className="field-label">
               Ends
             </label>
             <input
-              id="block-end"
+              id={`block-end-${formIdPrefix}`}
               className="text-input"
               type="time"
               value={end}
@@ -114,7 +124,7 @@ export function ScheduleBlockEditor({ schedule, onChange }: ScheduleBlockEditorP
       </form>
 
       {sorted.length === 0 ? (
-        <p className="night-step-hint">No blocks yet — a loose plan is plenty.</p>
+        <p className="night-step-hint">{emptyHint}</p>
       ) : (
         <div className="timeline">
           {sorted.map((block) => (

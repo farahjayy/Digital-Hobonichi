@@ -1,0 +1,16 @@
+.plan-actual-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 560px) {
+  .plan-actual-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.plan-actual-grid .card {
+  margin-top: 0;
+}

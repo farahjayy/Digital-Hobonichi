@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 
 /**
- * The core ritual: log today, plan tomorrow at night, and find the plan
- * waiting on tomorrow's page.
+ * The core ritual: log today, wrap up + plan tomorrow in one continuous
+ * night entry flow, and find the plan waiting on tomorrow's page.
  */
 test("nightly ritual round-trip", async ({ page }) => {
   await page.goto("/");
@@ -16,23 +16,34 @@ test("nightly ritual round-trip", async ({ page }) => {
   await page.getByPlaceholder("How did today go?").fill("Built my journal app!");
   await page.getByPlaceholder("Something small counts.").click(); // blur to flush autosave
 
-  // --- night entry: tomorrow's todos ---
+  // --- night entry: one continuous flow, today wrap-up then tomorrow setup ---
   await page.getByRole("button", { name: "Open night entry" }).click();
-  await expect(page.getByText("Tomorrow's to-dos")).toBeVisible();
+  const nightSheet = page.getByLabel("Night entry", { exact: true });
+  await expect(nightSheet.getByRole("heading", { name: "Mood" })).toBeVisible();
+  await expect(page.getByText("Today wrap-up")).toBeVisible();
+
+  const nextButton = page.getByRole("button", { name: "Next", exact: true });
+  // mood → energy → todos → schedule → meals → habits → journal → gratitude
+  for (let i = 0; i < 8; i += 1) {
+    await nextButton.click();
+  }
+  await expect(page.getByText("Tomorrow setup")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tomorrow's to-dos" })).toBeVisible();
+
   const todoInput = page.getByLabel("Add a to-do for tomorrow");
   await todoInput.fill("Morning stretch");
   await todoInput.press("Enter");
   await todoInput.fill("Water the plants");
   await todoInput.press("Enter");
 
-  // --- night entry: a schedule block ---
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.getByText("Tomorrow's schedule")).toBeVisible();
-  await page.getByLabel("What is it?").fill("Deep work");
-  await page.getByLabel("Starts").fill("09:00");
-  await page.getByLabel("Ends").fill("11:00");
-  await page.getByRole("button", { name: "Add block" }).click();
-  await expect(page.getByText("09:00–11:00")).toBeVisible();
+  // --- night entry: tomorrow's schedule block ---
+  await nextButton.click();
+  await expect(nightSheet.getByRole("heading", { name: "Tomorrow's schedule" })).toBeVisible();
+  await nightSheet.getByLabel("What is it?").fill("Deep work");
+  await nightSheet.getByLabel("Starts").fill("09:00");
+  await nightSheet.getByLabel("Ends").fill("11:00");
+  await nightSheet.getByRole("button", { name: "Add block" }).click();
+  await expect(nightSheet.getByText("09:00–11:00")).toBeVisible();
 
   // --- close the overlay ---
   await page.getByRole("button", { name: "Close night entry" }).click();
@@ -57,4 +68,93 @@ test("nightly ritual round-trip", async ({ page }) => {
   await expect(
     page.getByRole("checkbox", { name: "Morning stretch" }),
   ).toHaveAttribute("aria-checked", "true");
+});
+
+/**
+ * Schedule and meals now follow Plan vs Actual, editable directly on the
+ * daily page — not locked inside the guided night entry flow.
+ */
+test("schedule and meals are CRUD-editable directly on the daily page", async ({ page }) => {
+  await page.goto("/");
+
+  const planCard = page.locator("section", { has: page.getByRole("heading", { name: "Plan" }) });
+  await planCard.getByLabel("What is it?").fill("Team sync");
+  await planCard.getByLabel("Starts").fill("10:00");
+  await planCard.getByLabel("Ends").fill("10:30");
+  await planCard.getByRole("button", { name: "Add block" }).click();
+  await expect(planCard.getByText("Team sync")).toBeVisible();
+
+  const actualCard = page.locator("section", {
+    has: page.getByRole("heading", { name: "Actual" }),
+  });
+  await actualCard.getByLabel("What is it?").fill("Team sync (ran over)");
+  await actualCard.getByLabel("Starts").fill("10:00");
+  await actualCard.getByLabel("Ends").fill("10:45");
+  await actualCard.getByRole("button", { name: "Add block" }).click();
+  await expect(actualCard.getByText("Team sync (ran over)")).toBeVisible();
+
+  // The plan block is untouched by editing the actual block.
+  await expect(planCard.getByText("Team sync", { exact: true })).toBeVisible();
+
+  await page.getByLabel("Breakfast plan").fill("Overnight oats");
+  await page.getByLabel("Breakfast", { exact: true }).fill("Toast instead");
+  await page.getByLabel("Lunch plan").click(); // blur to flush autosave
+
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await expect(page.getByLabel("Breakfast plan")).toHaveValue("Overnight oats");
+  await expect(page.getByLabel("Breakfast", { exact: true })).toHaveValue("Toast instead");
+});
+
+/**
+ * The Daily Calendar view lets the plan for any day be adjusted without
+ * opening the full daily page or running night entry.
+ */
+test("Daily Calendar adjusts a day's schedule directly", async ({ page }) => {
+  await page.goto("/#/schedule");
+  await expect(page.getByRole("heading", { name: "Daily Calendar" })).toBeVisible();
+
+  await page.locator(".cal-day.today").click();
+
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const planCard = page
+    .getByRole("dialog")
+    .locator("section", { has: page.getByRole("heading", { name: "Plan" }) });
+  await planCard.getByLabel("What is it?").fill("Dentist");
+  await planCard.getByLabel("Starts").fill("14:00");
+  await planCard.getByLabel("Ends").fill("15:00");
+  await planCard.getByRole("button", { name: "Add block" }).click();
+  await expect(planCard.getByText("Dentist")).toBeVisible();
+
+  await page.getByRole("button", { name: "Close schedule editor" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  // Confirm it landed on today's record — navigate in-app (same session,
+  // no reload needed) to the daily page.
+  await page.getByRole("link", { name: /Today/ }).click();
+  const planSection = page.locator("section", {
+    has: page.getByRole("heading", { name: "Plan" }),
+  });
+  await expect(planSection.getByText("Dentist")).toBeVisible();
+});
+
+/**
+ * Finance is a standalone spending record with full CRUD and a quick-add
+ * shorthand.
+ */
+test("Finance page: quick add, filter, and delete", async ({ page }) => {
+  await page.goto("/#/finance");
+  await expect(page.getByRole("heading", { name: "Finance" })).toBeVisible();
+
+  const quickInput = page.getByLabel("Quick add: amount, description, category");
+  await quickInput.fill("15, nasi lemak, food");
+  await quickInput.press("Enter");
+  await expect(page.getByText("nasi lemak")).toBeVisible();
+  await expect(page.getByText("RM 15.00").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "food" }).click();
+  await expect(page.getByText("Total — food")).toBeVisible();
+
+  await page.getByRole("button", { name: /Delete entry: nasi lemak/ }).click();
+  await expect(page.getByText("Nothing logged here yet.")).toBeVisible();
 });

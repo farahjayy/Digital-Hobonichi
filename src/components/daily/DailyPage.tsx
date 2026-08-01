@@ -10,13 +10,11 @@ import {
 import { MoodPicker } from "./MoodPicker";
 import { EnergyPicker } from "./EnergyPicker";
 import { TodoList } from "./TodoList";
-import { ScheduleReadout } from "./ScheduleReadout";
-import { MealsFields } from "./MealsFields";
 import { HabitChecks } from "./HabitChecks";
-import { SleepFields } from "./SleepFields";
-import { WatchNotes } from "./WatchNotes";
 import { Card } from "../ui/Card";
 import { AutosaveTextArea } from "../ui/AutosaveTextArea";
+import { PlanVsActualSchedule } from "../shared/PlanVsActualSchedule";
+import { MealsPlanVsActual } from "../shared/MealsPlanVsActual";
 import "./daily.css";
 
 export function DailyPage() {
@@ -66,13 +64,27 @@ function DailyPageInner({ dayKey }: { dayKey: string }) {
       <EnergyPicker value={day.energy} onChange={(energy) => patchDay({ energy })} />
 
       <TodoList todos={day.todos ?? []} onChange={(todos) => patchDay({ todos })} />
-      <ScheduleReadout schedule={day.schedule ?? []} />
 
-      {day.notesForToday?.trim() ? (
-        <Card title="Notes for today">
-          <p className="notes-readout">{day.notesForToday}</p>
-        </Card>
-      ) : null}
+      <h2 className="section-heading">Schedule</h2>
+      <PlanVsActualSchedule
+        idPrefix={dayKey}
+        plan={day.schedulePlan ?? []}
+        actual={day.scheduleActual ?? []}
+        onChangePlan={(schedulePlan) => patchDay({ schedulePlan })}
+        onChangeActual={(scheduleActual) => patchDay({ scheduleActual })}
+      />
+
+      <Card title="Notes for today">
+        <AutosaveTextArea
+          key={dayKey}
+          id="notes-for-today"
+          label="Notes for today"
+          hideLabel
+          placeholder="A gentle reminder, an intention, anything."
+          value={day.notesForToday ?? ""}
+          onSave={(notesForToday) => patchDay({ notesForToday })}
+        />
+      </Card>
 
       <Card title="What happened today">
         <AutosaveTextArea
@@ -98,10 +110,15 @@ function DailyPageInner({ dayKey }: { dayKey: string }) {
         />
       </Card>
 
-      <MealsFields
-        dayKey={dayKey}
+      <h2 className="section-heading">Meals</h2>
+      <MealsPlanVsActual
+        idPrefix={dayKey}
+        mealPlan={day.mealPlan}
         meals={day.meals}
-        onSaveField={(key, value) =>
+        onSavePlanField={(key, value) =>
+          updateDay((d) => ({ ...d, mealPlan: { ...d.mealPlan, [key]: value } }))
+        }
+        onSaveActualField={(key, value) =>
           updateDay((d) => ({ ...d, meals: { ...d.meals, [key]: value } }))
         }
       />
@@ -111,20 +128,6 @@ function DailyPageInner({ dayKey }: { dayKey: string }) {
         onToggle={(habitId, done) =>
           updateDay((d) => ({ ...d, habits: { ...d.habits, [habitId]: done } }))
         }
-      />
-
-      <SleepFields
-        dayKey={dayKey}
-        sleep={day.sleep}
-        onSaveField={(key, value) =>
-          updateDay((d) => ({ ...d, sleep: { ...d.sleep, [key]: value } }))
-        }
-      />
-
-      <WatchNotes
-        dayKey={dayKey}
-        value={day.watchNotes ?? ""}
-        onSave={(watchNotes) => patchDay({ watchNotes })}
       />
     </>
   );

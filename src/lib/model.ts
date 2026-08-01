@@ -21,37 +21,32 @@ export const scheduleBlockSchema = z.object({
   end: timeString,
 });
 
+const mealsShape = z.object({
+  breakfast: z.string().optional(),
+  lunch: z.string().optional(),
+  dinner: z.string().optional(),
+  snacks: z.string().optional(),
+});
+
+const mealPlanShape = z.object({
+  breakfast: z.string().optional(),
+  lunch: z.string().optional(),
+  dinner: z.string().optional(),
+});
+
 export const dayEntrySchema = z.object({
   mood: moodSchema.optional(),
   energy: energySchema.optional(),
   whatHappened: z.string().optional(),
   gratefulFor: z.string().optional(),
-  meals: z
-    .object({
-      breakfast: z.string().optional(),
-      lunch: z.string().optional(),
-      dinner: z.string().optional(),
-      snacks: z.string().optional(),
-    })
-    .optional(),
+  meals: mealsShape.optional(), // what was actually eaten today
   habits: z.record(z.string(), z.boolean()).optional(),
-  sleep: z
-    .object({
-      bedtime: z.string().optional(),
-      wakeTime: z.string().optional(),
-      morningFeeling: z.string().optional(),
-    })
-    .optional(),
-  watchNotes: z.string().optional(),
   todos: z.array(todoSchema).optional(),
-  schedule: z.array(scheduleBlockSchema).optional(),
-  mealPlan: z
-    .object({
-      breakfast: z.string().optional(),
-      lunch: z.string().optional(),
-      dinner: z.string().optional(),
-    })
-    .optional(),
+  /** Plan for this day — set the night before, editable any time after. */
+  schedulePlan: z.array(scheduleBlockSchema).optional(),
+  /** What actually happened this day — logged at night, editable any time after. */
+  scheduleActual: z.array(scheduleBlockSchema).optional(),
+  mealPlan: mealPlanShape.optional(), // set the night before
   notesForToday: z.string().optional(),
   updatedAt: z.string(),
 });
@@ -69,6 +64,20 @@ export const settingsSchema = z.object({
 });
 
 const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
+const monthKey = z.string().regex(/^\d{4}-\d{2}$/, "Expected YYYY-MM");
+
+export const financeEntrySchema = z.object({
+  id: z.string(),
+  date: dayKey,
+  amount: z.number().positive(),
+  category: z.string().min(1),
+  note: z.string().optional(),
+});
+
+export const financeMonthSchema = z.object({
+  entries: z.array(financeEntrySchema),
+  updatedAt: z.string(),
+});
 
 export const journalSchema = z.object({
   version: z.literal(1),
@@ -76,6 +85,7 @@ export const journalSchema = z.object({
   habits: z.array(habitSchema),
   habitsUpdatedAt: z.string(),
   days: z.record(dayKey, dayEntrySchema),
+  finance: z.record(monthKey, financeMonthSchema),
   // Reserved for future features — kept in schema, never rendered.
   sideQuests: z.array(z.unknown()),
   commonplace: z.array(z.unknown()),
@@ -91,6 +101,8 @@ export type ScheduleBlock = z.infer<typeof scheduleBlockSchema>;
 export type DayEntry = z.infer<typeof dayEntrySchema>;
 export type Habit = z.infer<typeof habitSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
+export type FinanceEntry = z.infer<typeof financeEntrySchema>;
+export type FinanceMonth = z.infer<typeof financeMonthSchema>;
 export type Journal = z.infer<typeof journalSchema>;
 
 export function newId(): string {
@@ -110,6 +122,7 @@ export function createSeedJournal(now = new Date().toISOString()): Journal {
     ],
     habitsUpdatedAt: now,
     days: {},
+    finance: {},
     sideQuests: [],
     commonplace: [],
     kitchenInventory: [],

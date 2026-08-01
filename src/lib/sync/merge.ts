@@ -78,6 +78,30 @@ export function mergeJournals(local: Journal, remote: Journal): MergeResult {
     else changedVsLocal = true;
   }
 
+  // --- finance: union of month keys, newest updatedAt per month bucket ---
+  const finance: Journal["finance"] = {};
+  const financeMonthKeys = [
+    ...new Set([...Object.keys(local.finance), ...Object.keys(remote.finance)]),
+  ].sort();
+  for (const key of financeMonthKeys) {
+    const l = local.finance[key];
+    const r = remote.finance[key];
+    if (l && r) {
+      const pick = localWins(l.updatedAt, r.updatedAt) ? l : r;
+      finance[key] = pick;
+      if (!same(l, r)) {
+        if (pick === l) changedVsRemote = true;
+        else changedVsLocal = true;
+      }
+    } else if (l) {
+      finance[key] = l;
+      changedVsRemote = true;
+    } else if (r) {
+      finance[key] = r;
+      changedVsLocal = true;
+    }
+  }
+
   // --- reserved future sections: keep whichever side has content (local ties win) ---
   const reserved = {
     sideQuests: pickReservedArray(local.sideQuests, remote.sideQuests),
@@ -100,6 +124,7 @@ export function mergeJournals(local: Journal, remote: Journal): MergeResult {
     habits,
     habitsUpdatedAt,
     days,
+    finance,
     ...reserved,
   };
 

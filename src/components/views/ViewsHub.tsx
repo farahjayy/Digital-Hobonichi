@@ -6,6 +6,8 @@ const VIEWS = [
   { to: "/gratitude", glyph: "🍀", name: "Gratitude", hint: "The small good things" },
   { to: "/mood", glyph: "🌤️", name: "Mood", hint: "How the weeks have felt" },
   { to: "/habits", glyph: "✅", name: "Habits", hint: "Little rhythms, tracked" },
+  { to: "/schedule", glyph: "🗓️", name: "Daily Calendar", hint: "Adjust any day's blocks" },
+  { to: "/finance", glyph: "💸", name: "Finance", hint: "Just a spending record" },
 ] as const;
 
 export function ViewsHub() {

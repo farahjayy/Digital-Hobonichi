@@ -30,6 +30,11 @@ export function todayKey(): string {
   return toDayKey(new Date());
 }
 
+/** Local-month key for a Date, e.g. "2026-07". */
+export function toMonthKey(date: Date): string {
+  return format(date, "yyyy-MM");
+}
+
 export function tomorrowKey(): string {
   return toDayKey(addDays(new Date(), 1));
 }
