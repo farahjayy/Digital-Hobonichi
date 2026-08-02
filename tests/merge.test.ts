@@ -274,3 +274,38 @@ describe("mergeJournals — profile", () => {
     expect(result.merged.settings.theme).toBe("dark");
   });
 });
+
+describe("mergeJournals — cover", () => {
+  test("newer cover wins as one section", () => {
+    const local = baseJournal();
+    const remote = baseJournal();
+    local.cover = { title: "Old title", updatedAt: T1 };
+    remote.cover = { title: "New title", photoDataUrl: "data:x", updatedAt: T3 };
+    const result = mergeJournals(local, remote);
+    expect(result.merged.cover.title).toBe("New title");
+    expect(result.merged.cover.photoDataUrl).toBe("data:x");
+    expect(result.changedVsLocal).toBe(true);
+    expect(result.changedVsRemote).toBe(false);
+  });
+
+  test("identical covers change nothing", () => {
+    const local = baseJournal();
+    local.cover = { title: "Moments", updatedAt: T2 };
+    const remote = structuredClone(local);
+    const result = mergeJournals(local, remote);
+    expect(result.changedVsLocal).toBe(false);
+    expect(result.changedVsRemote).toBe(false);
+  });
+
+  test("cover merges independently from profile in the same pass", () => {
+    const local = baseJournal();
+    const remote = baseJournal();
+    local.cover = { title: "Local cover", updatedAt: T1 };
+    remote.cover = { title: "Remote cover", updatedAt: T3 };
+    local.profile = { name: "Local profile", updatedAt: T3 };
+    remote.profile = { name: "Remote profile", updatedAt: T1 };
+    const result = mergeJournals(local, remote);
+    expect(result.merged.cover.title).toBe("Remote cover");
+    expect(result.merged.profile.name).toBe("Local profile");
+  });
+});

@@ -129,6 +129,32 @@ describe("profile", () => {
   });
 });
 
+describe("cover", () => {
+  test("updateCover merges a partial patch and stamps updatedAt", () => {
+    const before = useJournalStore.getState().journal!.cover.updatedAt;
+    useJournalStore.getState().updateCover({ title: "Moments & memories" });
+    const cover = useJournalStore.getState().journal!.cover;
+    expect(cover.title).toBe("Moments & memories");
+    expect(Date.parse(cover.updatedAt)).toBeGreaterThanOrEqual(Date.parse(before));
+  });
+
+  test("updateCover can set and then clear the photo", () => {
+    useJournalStore.getState().updateCover({ photoDataUrl: "data:image/jpeg;base64,abc" });
+    expect(useJournalStore.getState().journal!.cover.photoDataUrl).toBe(
+      "data:image/jpeg;base64,abc",
+    );
+    useJournalStore.getState().updateCover({ photoDataUrl: undefined });
+    expect(useJournalStore.getState().journal!.cover.photoDataUrl).toBeUndefined();
+  });
+
+  test("cover persists across reboot", async () => {
+    useJournalStore.getState().updateCover({ title: "2026" });
+    await flushJournalPersist();
+    const stored = await loadJournal();
+    expect(stored?.cover.title).toBe("2026");
+  });
+});
+
 describe("settings and replaceJournal", () => {
   test("setTheme updates settings with a fresh timestamp", () => {
     useJournalStore.getState().setTheme("dark");

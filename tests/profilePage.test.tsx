@@ -17,18 +17,26 @@ describe("ProfilePage", () => {
     expect(screen.queryByText(/log in/i)).not.toBeInTheDocument();
   });
 
-  test("editing name, pronouns, and avatar saves to the profile section", async () => {
+  test("editing name and pronouns saves to the profile section", async () => {
     const user = userEvent.setup();
     render(<ProfilePage />);
 
     await user.type(screen.getByLabelText("Name"), "Farah");
     await user.type(screen.getByLabelText("Pronouns"), "she/her");
-    await user.type(screen.getByLabelText("Avatar emoji"), "🐸");
     await user.tab(); // flush the last field's debounce on blur
 
     expect(profile().name).toBe("Farah");
     expect(profile().pronouns).toBe("she/her");
-    expect(profile().avatar).toBe("🐸");
+  });
+
+  test("the avatar shows a monogram from the name, or a person icon when there's no name yet", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<ProfilePage />);
+    expect(container.querySelector(".profile-avatar")).toHaveTextContent("");
+
+    await user.type(screen.getByLabelText("Name"), "farah");
+    await user.tab(); // flush the debounced autosave so the store (and derived avatar) update
+    expect(container.querySelector(".profile-avatar")).toHaveTextContent("F");
   });
 
   test("about me, likes, and hates are independent editable sections", async () => {

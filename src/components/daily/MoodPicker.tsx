@@ -1,15 +1,16 @@
 import { PillButton } from "../ui/PillButton";
 import { Card } from "../ui/Card";
+import { Icon, type IconName } from "../ui/Icon";
 import { BigChoiceList } from "../shared/BigChoiceList";
 import type { Mood } from "../../lib/model";
 import "./daily.css";
 
-export const MOOD_OPTIONS: { value: Mood; emoji: string; color: string }[] = [
-  { value: "rough", emoji: "😖", color: "var(--mood-rough)" },
-  { value: "okay", emoji: "😐", color: "var(--mood-okay)" },
-  { value: "good", emoji: "🙂", color: "var(--mood-good)" },
-  { value: "great", emoji: "😊", color: "var(--mood-great)" },
-  { value: "amazing", emoji: "🤩", color: "var(--mood-amazing)" },
+export const MOOD_OPTIONS: { value: Mood; icon: IconName; color: string }[] = [
+  { value: "rough", icon: "moodRough", color: "var(--mood-rough)" },
+  { value: "okay", icon: "moodOkay", color: "var(--mood-okay)" },
+  { value: "good", icon: "moodGood", color: "var(--mood-good)" },
+  { value: "great", icon: "moodGreat", color: "var(--mood-great)" },
+  { value: "amazing", icon: "moodAmazing", color: "var(--mood-amazing)" },
 ];
 
 interface MoodPickerProps {
@@ -29,7 +30,7 @@ export function MoodPicker({ value, onChange, big }: MoodPickerProps) {
         options={MOOD_OPTIONS.map((opt) => ({
           value: opt.value,
           label: opt.value,
-          emoji: opt.emoji,
+          icon: <Icon name={opt.icon} size={26} />,
           color: opt.color,
         }))}
       />
@@ -46,7 +47,7 @@ export function MoodPicker({ value, onChange, big }: MoodPickerProps) {
             color={opt.color}
             onClick={() => onChange(value === opt.value ? undefined : opt.value)}
           >
-            <span aria-hidden="true">{opt.emoji}</span> {opt.value}
+            <Icon name={opt.icon} size={16} /> {opt.value}
           </PillButton>
         ))}
       </div>

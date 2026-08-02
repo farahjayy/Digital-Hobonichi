@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useJournalStore } from "../../store/journalStore";
 import { Sheet } from "../ui/Sheet";
+import { Icon } from "../ui/Icon";
 import { PlanVsActualSchedule } from "../shared/PlanVsActualSchedule";
 import {
   addMonthsTo,
@@ -122,7 +123,7 @@ function DayScheduleSheet({ dayKey, onClose }: { dayKey: string; onClose: () => 
           aria-label="Close schedule editor"
           onClick={onClose}
         >
-          ✕
+          <Icon name="close" size={20} />
         </button>
       </header>
       <div className="night-body">

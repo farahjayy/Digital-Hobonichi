@@ -3,6 +3,7 @@ import { useJournalStore } from "../../store/journalStore";
 import { Card } from "../ui/Card";
 import { AutosaveInput } from "../ui/AutosaveInput";
 import { AutosaveTextArea } from "../ui/AutosaveTextArea";
+import { Icon } from "../ui/Icon";
 import "./profile.css";
 
 /**
@@ -22,16 +23,9 @@ export function ProfilePage() {
 
       <Card className="profile-header-card">
         <div className="profile-identity-row">
-          <div className="profile-avatar-wrap">
-            <AutosaveInput
-              id="profile-avatar"
-              label="Avatar emoji"
-              hideLabel
-              placeholder="🙂"
-              value={profile.avatar ?? ""}
-              onSave={(avatar) => updateProfile({ avatar })}
-            />
-          </div>
+          <span className="profile-avatar" aria-hidden="true">
+            {profile.name?.trim() ? profile.name.trim()[0]!.toUpperCase() : <Icon name="person" size={22} />}
+          </span>
           <div className="profile-identity-fields">
             <AutosaveInput
               id="profile-name"

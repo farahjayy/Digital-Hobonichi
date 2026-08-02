@@ -184,8 +184,9 @@
 }
 
 .empty-state-glyph {
-  font-size: 1.8rem;
-  display: block;
+  display: flex;
+  justify-content: center;
+  color: var(--text-muted);
   margin-bottom: var(--space-2);
 }
 

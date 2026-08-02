@@ -1,18 +1,18 @@
 :root {
-  /* Light theme — "Warm Pop": rich cream base, bold coral + violet accents */
+  /* Light theme — "Warm Pop": rich cream base, bold raspberry + violet accents */
   --surface: #F7F0E1;          /* warm cream page background */
   --surface-raised: #FFFFFF;   /* cards pop white against the cream */
   --surface-sunken: #EDE2C9;   /* wells, collapsed sections */
   --text: #2A2318;             /* bold warm ink, graphic contrast */
   --text-muted: #8A7D68;
   --border: #E6D9BC;
-  --accent: #E8622E;           /* bold coral — buttons, active states, links */
-  --accent-soft: #FBE0D0;      /* coral tint backgrounds */
+  --accent: #D6456B;           /* bold raspberry — buttons, active states, links */
+  --accent-soft: #FBE1E8;      /* raspberry tint backgrounds */
   --night: #6C4FE0;            /* night-entry accent — vivid violet */
   --night-soft: #E6DFFC;
 
   /* Mood scale (also used in the mood graph) — a warm-to-cool journey */
-  --mood-rough: #E85C4A;
+  --mood-rough: #E15A6E;
   --mood-okay: #F0A83C;
   --mood-good: #4CAF6D;
   --mood-great: #2EA8A0;
@@ -50,11 +50,11 @@
   --text: #F0E6D6;
   --text-muted: #9C8E78;
   --border: #3D3226;
-  --accent: #F2895C;
-  --accent-soft: #3D2A1E;
+  --accent: #E88AA3;
+  --accent-soft: #3D2530;
   --night: #A98FF0;
   --night-soft: #2E2640;
-  --mood-rough: #D97A63;
+  --mood-rough: #DB7F91;
   --mood-okay: #E0B36C;
   --mood-good: #6FBF8B;
   --mood-great: #4FB3AB;

@@ -32,7 +32,7 @@ export function TodoList({ todos, onChange, bare, idPrefix = "todo" }: TodoListP
   const body: ReactNode = (
     <>
       {todos.length === 0 ? (
-        <p className="todo-hint">Nothing planned — add something, or plan tonight 🌙</p>
+        <p className="todo-hint">Nothing planned — add something, or plan tonight</p>
       ) : (
         <ul className="todo-list" style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {todos.map((todo) => (

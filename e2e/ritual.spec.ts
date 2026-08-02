@@ -181,3 +181,39 @@ test("Finance: paste multi-day notes and import them in one go", async ({ page }
   await expect(page.getByText("nasi goreng", { exact: true })).toBeVisible();
   await expect(page.getByText("jagung", { exact: true })).toBeVisible();
 });
+
+/**
+ * Profile and Cover are reached directly from the main navigation, not
+ * buried inside Views — and Cover is a real photo upload, not an emoji.
+ */
+test("Profile and Cover: reachable from main nav, and Cover accepts a real photo", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await page.getByRole("link", { name: "Profile" }).click();
+  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+  await page.getByLabel("Name").fill("Farah");
+  await page.getByLabel("Name").blur();
+
+  await page.getByRole("link", { name: "Cover" }).click();
+  await expect(page.getByText(String(new Date().getFullYear()))).toBeVisible();
+  await expect(page.getByText("Add a photo")).toBeVisible();
+
+  // A 1x1 red PNG, just to exercise the real upload -> resize -> store path.
+  const onePixelPng = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+    "base64",
+  );
+  await page.getByLabel("Choose a photo").setInputFiles({
+    name: "photo.png",
+    mimeType: "image/png",
+    buffer: onePixelPng,
+  });
+
+  await expect(page.getByRole("button", { name: "Remove photo" })).toBeVisible();
+  await expect(page.locator(".polaroid-img")).toBeVisible();
+
+  await page.getByRole("button", { name: "Remove photo" }).click();
+  await expect(page.getByText("Add a photo")).toBeVisible();
+});

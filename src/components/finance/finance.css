@@ -1,17 +1,39 @@
 .finance-month-nav {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--space-4);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-input);
-  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, var(--mood-good) 14%, var(--surface-raised));
+  border: 2px dashed var(--mood-good);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-4);
+}
+
+.finance-month-nav::before,
+.finance-month-nav::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--mood-good);
+}
+
+.finance-month-nav::before {
+  left: 10%;
+}
+
+.finance-month-nav::after {
+  right: 10%;
+  background: var(--accent);
 }
 
 .finance-month-label {
-  font-weight: 700;
-  font-size: 0.95rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--mood-good);
 }
 
 .finance-quick-add {

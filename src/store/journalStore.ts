@@ -6,6 +6,7 @@ import {
   type DayEntry,
   type FinanceEntry,
   type Journal,
+  type Cover,
   type Profile,
   type Settings,
 } from "../lib/model";
@@ -26,6 +27,8 @@ export interface JournalState {
   setTheme: (theme: Settings["theme"]) => void;
   /** Immutable partial update of the profile section; stamps updatedAt. */
   updateProfile: (patch: Partial<Omit<Profile, "updatedAt">>) => void;
+  /** Immutable partial update of the cover section; stamps updatedAt. */
+  updateCover: (patch: Partial<Omit<Cover, "updatedAt">>) => void;
   /** Add a finance entry to the given "YYYY-MM" month bucket. */
   addFinanceEntry: (monthKey: string, entry: Omit<FinanceEntry, "id">) => void;
   updateFinanceEntry: (
@@ -173,6 +176,18 @@ export const useJournalStore = create<JournalState>((set, get) => ({
       journal: {
         ...journal,
         profile: { ...journal.profile, ...patch, updatedAt: new Date().toISOString() },
+      },
+    });
+    schedulePersist(() => get().journal);
+  },
+
+  updateCover: (patch) => {
+    const { journal } = get();
+    if (!journal) return;
+    set({
+      journal: {
+        ...journal,
+        cover: { ...journal.cover, ...patch, updatedAt: new Date().toISOString() },
       },
     });
     schedulePersist(() => get().journal);

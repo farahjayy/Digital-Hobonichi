@@ -1,15 +1,16 @@
+import { Icon, type IconName } from "./Icon";
 import "./ui.css";
 
 interface EmptyStateProps {
-  glyph: string;
+  icon: IconName;
   message: string;
 }
 
-export function EmptyState({ glyph, message }: EmptyStateProps) {
+export function EmptyState({ icon, message }: EmptyStateProps) {
   return (
     <div className="empty-state">
-      <span className="empty-state-glyph" aria-hidden="true">
-        {glyph}
+      <span className="empty-state-glyph">
+        <Icon name={icon} size={28} />
       </span>
       <p>{message}</p>
     </div>

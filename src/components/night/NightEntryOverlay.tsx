@@ -11,6 +11,7 @@ import { ScheduleBlockEditor } from "../shared/ScheduleBlockEditor";
 import { MealsActualFields } from "../shared/MealsActualFields";
 import { MealsPlanFields } from "../shared/MealsPlanFields";
 import { AutosaveTextArea } from "../ui/AutosaveTextArea";
+import { Icon } from "../ui/Icon";
 import { useDay } from "../../hooks/useDay";
 import { formatDayHeader, todayKey, tomorrowKey } from "../../lib/dates";
 import "./night.css";
@@ -139,7 +140,8 @@ function NightFlow({ onClose }: { onClose: () => void }) {
     <div className="night-sheet" style={{ position: "relative" }}>
       <header className="night-header">
         <div className="night-title">
-          Night entry 🌙
+          <Icon name="moon" size={18} className="night-title-icon" />
+          Night entry
           <span className="night-date">
             {current.phase === "Today wrap-up"
               ? `Wrapping up ${formatDayHeader(todayKey())}`
@@ -152,7 +154,7 @@ function NightFlow({ onClose }: { onClose: () => void }) {
           aria-label="Close night entry"
           onClick={onClose}
         >
-          ✕
+          <Icon name="close" size={20} />
         </button>
       </header>
 
@@ -304,8 +306,8 @@ function NightFlow({ onClose }: { onClose: () => void }) {
 
       {goodnight ? (
         <div className="goodnight" role="status">
-          <span className="goodnight-moon" aria-hidden="true">
-            🌙
+          <span className="goodnight-moon">
+            <Icon name="moon" size={44} />
           </span>
           Good night
         </div>

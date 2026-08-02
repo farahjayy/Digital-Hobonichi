@@ -4,6 +4,7 @@ import { useJournal } from "../../hooks/useJournal";
 import { EmptyState } from "../ui/EmptyState";
 import { Card } from "../ui/Card";
 import { PillButton } from "../ui/PillButton";
+import { Icon } from "../ui/Icon";
 import { MOOD_OPTIONS } from "../daily/MoodPicker";
 import { formatDayShort, isTodayKey, lastNDayKeys } from "../../lib/dates";
 import { MOODS, type Energy } from "../../lib/model";
@@ -91,7 +92,7 @@ export function MoodGraph() {
       </div>
 
       {moodPoints.length === 0 ? (
-        <EmptyState glyph="🌤️" message="No moods logged in this stretch yet — tap one on today's page." />
+        <EmptyState icon="cloudSun" message="No moods logged in this stretch yet — tap one on today's page." />
       ) : (
         <Card>
           <svg
@@ -114,15 +115,13 @@ export function MoodGraph() {
                     strokeWidth="1"
                     strokeDasharray="2 4"
                   />
-                  <text
-                    x={M.left - 8}
-                    y={y + 4}
-                    textAnchor="end"
-                    fontSize="11"
-                    aria-hidden="true"
-                  >
-                    {option.emoji}
-                  </text>
+                  <Icon
+                    name={option.icon}
+                    size={14}
+                    x={M.left - 22}
+                    y={y - 7}
+                    color="var(--text-muted)"
+                  />
                 </g>
               );
             })}
@@ -155,15 +154,13 @@ export function MoodGraph() {
                 opacity={d.opacity * 0.5}
               />
             ))}
-            <text
-              x={M.left - 8}
-              y={ENERGY_Y + 3.5}
-              textAnchor="end"
-              fontSize="9"
-              fill="var(--text-muted)"
-            >
-              ⚡
-            </text>
+            <Icon
+              name="zap"
+              size={12}
+              x={M.left - 20}
+              y={ENERGY_Y - 6}
+              color="var(--text-muted)"
+            />
 
             <text x={M.left} y={HEIGHT - 6} fontSize="10" fill="var(--text-muted)">
               {formatDayShort(keys[0]!)}
@@ -179,7 +176,7 @@ export function MoodGraph() {
             </text>
           </svg>
           <p className="habit-weekday-hint" style={{ marginTop: "var(--space-2)" }}>
-            Tap a dot to open that day. The faint ⚡ row underneath is energy.
+            Tap a dot to open that day. The faint row underneath is energy.
           </p>
         </Card>
       )}

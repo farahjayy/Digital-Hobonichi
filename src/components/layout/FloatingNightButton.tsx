@@ -1,3 +1,4 @@
+import { Icon } from "../ui/Icon";
 import "./layout.css";
 
 interface FloatingNightButtonProps {
@@ -12,7 +13,7 @@ export function FloatingNightButton({ onClick }: FloatingNightButtonProps) {
       aria-label="Open night entry"
       onClick={onClick}
     >
-      <span aria-hidden="true">🌙</span>
+      <Icon name="moon" size={24} />
     </button>
   );
 }

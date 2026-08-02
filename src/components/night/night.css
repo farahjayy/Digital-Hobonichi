@@ -22,6 +22,12 @@
   font-weight: 700;
 }
 
+.night-title-icon {
+  vertical-align: -3px;
+  color: var(--night);
+  margin-right: var(--space-1);
+}
+
 .night-title .night-date {
   display: block;
   font-size: 0.85rem;
@@ -169,8 +175,20 @@
 }
 
 .leftover-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--text-muted);
   font-size: 0.9rem;
+  min-height: 26px;
+}
+
+.leftover-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
 }
 
 /* ---- tomorrow's todo editor ---- */
@@ -238,7 +256,8 @@
 }
 
 .goodnight-moon {
-  font-size: 3rem;
+  display: flex;
+  color: var(--night);
   animation: goodnight-float 2s var(--ease-out) infinite alternate;
 }
 

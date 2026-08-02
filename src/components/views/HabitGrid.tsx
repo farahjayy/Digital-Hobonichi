@@ -48,7 +48,7 @@ export function HabitGrid() {
       </div>
 
       {activeHabits.length === 0 ? (
-        <EmptyState glyph="🌱" message="No habits yet — add one below to start a gentle rhythm." />
+        <EmptyState icon="sprout" message="No habits yet — add one below to start a gentle rhythm." />
       ) : (
         activeHabits.map((habit) => <HabitCard key={habit.id} habit={habit} month={month} />)
       )}

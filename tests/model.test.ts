@@ -32,13 +32,32 @@ describe("journal schema", () => {
     const full = {
       ...journal,
       profile: {
-        avatar: "🐸",
         name: "Farah",
         pronouns: "she/her",
         tagline: "cozy chaos",
         aboutMe: "Likes journaling.",
         likes: "Rain, cranberry juice",
         dislikes: "Loud chewing",
+        updatedAt: new Date().toISOString(),
+      },
+    };
+    expect(() => parseJournal(full)).not.toThrow();
+  });
+
+  test("seed journal has an empty cover section", () => {
+    const journal = createSeedJournal();
+    expect(journal.cover.title).toBeUndefined();
+    expect(journal.cover.photoDataUrl).toBeUndefined();
+    expect(journal.cover.updatedAt).toBeTruthy();
+  });
+
+  test("accepts a cover with a title and a data-url photo", () => {
+    const journal = createSeedJournal();
+    const full = {
+      ...journal,
+      cover: {
+        title: "Moments & memories",
+        photoDataUrl: "data:image/jpeg;base64,/9j/4AAQSkZJRg==",
         updatedAt: new Date().toISOString(),
       },
     };

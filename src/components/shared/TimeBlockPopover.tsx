@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Icon } from "../ui/Icon";
 import "./shared.css";
 
 interface TimeBlockPopoverProps {
@@ -125,7 +126,7 @@ export function TimeBlockPopover({
                 aria-label="Delete block"
                 onClick={onDelete}
               >
-                ✕
+                <Icon name="close" size={18} />
               </button>
             ) : null}
           </div>

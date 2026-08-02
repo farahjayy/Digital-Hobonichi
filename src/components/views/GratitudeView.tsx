@@ -5,7 +5,7 @@ export function GratitudeView() {
     <EntriesStream
       title="Gratitude"
       field={(day) => day.gratefulFor}
-      emptyGlyph="🍀"
+      emptyIcon="clover"
       emptyMessage="Nothing logged yet — something small counts."
     />
   );

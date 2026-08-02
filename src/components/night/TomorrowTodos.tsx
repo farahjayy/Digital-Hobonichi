@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { newId, type Todo } from "../../lib/model";
+import { Icon } from "../ui/Icon";
 import "./night.css";
 
 interface TomorrowTodosProps {
@@ -40,7 +41,8 @@ export function TomorrowTodos({ todos, onChange, leftovers }: TomorrowTodosProps
           <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {leftovers.map((t) => (
               <li key={t.id} className="leftover-item">
-                ○ {t.text}
+                <span className="leftover-dot" aria-hidden="true" />
+                {t.text}
               </li>
             ))}
           </ul>
@@ -58,7 +60,7 @@ export function TomorrowTodos({ todos, onChange, leftovers }: TomorrowTodosProps
               disabled={index === 0}
               onClick={() => moveTodo(index, -1)}
             >
-              ↑
+              <Icon name="chevronUp" size={18} />
             </button>
             <button
               type="button"
@@ -67,7 +69,7 @@ export function TomorrowTodos({ todos, onChange, leftovers }: TomorrowTodosProps
               disabled={index === todos.length - 1}
               onClick={() => moveTodo(index, 1)}
             >
-              ↓
+              <Icon name="chevronDown" size={18} />
             </button>
             <button
               type="button"
@@ -75,7 +77,7 @@ export function TomorrowTodos({ todos, onChange, leftovers }: TomorrowTodosProps
               aria-label={`Remove "${todo.text}"`}
               onClick={() => removeTodo(todo.id)}
             >
-              ✕
+              <Icon name="close" size={18} />
             </button>
           </li>
         ))}

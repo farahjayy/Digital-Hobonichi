@@ -3,6 +3,7 @@ import { useJournalStore } from "../../store/journalStore";
 import { Card } from "../ui/Card";
 import { EmptyState } from "../ui/EmptyState";
 import { Collapsible } from "../ui/Collapsible";
+import { Icon } from "../ui/Icon";
 import {
   CATEGORY_SUGGESTIONS,
   categoriesIn,
@@ -367,7 +368,7 @@ export function FinancePage() {
       </Card>
 
       {visibleEntries.length === 0 ? (
-        <EmptyState glyph="💸" message="Nothing logged here yet." />
+        <EmptyState icon="wallet" message="Nothing logged here yet." />
       ) : (
         <Card title={filter === "all" ? "All entries" : `${filter} entries`}>
           {visibleEntries.map((entry) => (
@@ -389,7 +390,7 @@ export function FinancePage() {
                   aria-label={`Edit entry: ${entry.note || entry.category}`}
                   onClick={() => startEditing(entry)}
                 >
-                  ✎
+                  <Icon name="edit" size={16} />
                 </button>
                 <button
                   type="button"
@@ -397,7 +398,7 @@ export function FinancePage() {
                   aria-label={`Delete entry: ${entry.note || entry.category}`}
                   onClick={() => deleteFinanceEntry(monthKey, entry.id)}
                 >
-                  ✕
+                  <Icon name="close" size={16} />
                 </button>
               </div>
             </div>

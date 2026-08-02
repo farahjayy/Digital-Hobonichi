@@ -1,10 +1,10 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import "./shared.css";
 
 interface BigChoiceOption<T extends string> {
   value: T;
   label: string;
-  emoji?: string;
+  icon?: ReactNode;
   color?: string;
 }
 
@@ -38,9 +38,9 @@ export function BigChoiceList<T extends string>({
             aria-pressed={selected}
             onClick={() => onChange(selected ? undefined : opt.value)}
           >
-            {opt.emoji ? (
+            {opt.icon ? (
               <span className="big-choice-emoji" aria-hidden="true">
-                {opt.emoji}
+                {opt.icon}
               </span>
             ) : null}
             <span className="big-choice-label">{opt.label}</span>

@@ -5,7 +5,7 @@ export function JournalView() {
     <EntriesStream
       title="Journal"
       field={(day) => day.whatHappened}
-      emptyGlyph="📖"
+      emptyIcon="book"
       emptyMessage="No entries yet — today's page is waiting."
     />
   );
