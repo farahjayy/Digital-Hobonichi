@@ -79,6 +79,12 @@ a {
   transition: border-color var(--duration-fast) var(--ease-out);
 }
 
+.text-input {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .text-input:focus,
 .text-area:focus {
   outline: none;

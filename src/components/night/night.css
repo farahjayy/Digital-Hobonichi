@@ -85,6 +85,21 @@
   flex-direction: column;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.night-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.night-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.night-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: var(--radius-pill);
 }
 
 .night-step-title {
