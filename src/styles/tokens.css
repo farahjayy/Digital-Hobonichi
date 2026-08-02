@@ -56,5 +56,7 @@
   --mood-great: #74A192;
   --mood-amazing: #8492C0;
   --danger: #C98A7F;
-  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  /* Softer than a pure-black shadow — harsh black smudges against an
+     already-dark surface read more fatiguing than a diffuse, low-alpha one. */
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.22), 0 4px 16px rgb(0 0 0 / 0.16);
 }

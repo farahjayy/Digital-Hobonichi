@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import "./views.css";
 
 const VIEWS = [
+  { to: "/profile", glyph: "🪞", name: "Profile", hint: "Everything about you" },
   { to: "/journal", glyph: "📖", name: "Journal", hint: "Flip back through your days" },
   { to: "/gratitude", glyph: "🍀", name: "Gratitude", hint: "The small good things" },
   { to: "/mood", glyph: "🌤️", name: "Mood", hint: "How the weeks have felt" },

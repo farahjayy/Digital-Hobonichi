@@ -63,6 +63,21 @@ export const settingsSchema = z.object({
   updatedAt: z.string(),
 });
 
+/**
+ * Not an account/login profile — a personal "about me" page: things that
+ * don't change day to day but are nice to have written down somewhere.
+ */
+export const profileSchema = z.object({
+  avatar: z.string().optional(), // a single emoji
+  name: z.string().optional(),
+  pronouns: z.string().optional(),
+  tagline: z.string().optional(),
+  aboutMe: z.string().optional(),
+  likes: z.string().optional(),
+  dislikes: z.string().optional(),
+  updatedAt: z.string(),
+});
+
 const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
 const monthKey = z.string().regex(/^\d{4}-\d{2}$/, "Expected YYYY-MM");
 
@@ -82,6 +97,7 @@ export const financeMonthSchema = z.object({
 export const journalSchema = z.object({
   version: z.literal(1),
   settings: settingsSchema,
+  profile: profileSchema,
   habits: z.array(habitSchema),
   habitsUpdatedAt: z.string(),
   days: z.record(dayKey, dayEntrySchema),
@@ -101,6 +117,7 @@ export type ScheduleBlock = z.infer<typeof scheduleBlockSchema>;
 export type DayEntry = z.infer<typeof dayEntrySchema>;
 export type Habit = z.infer<typeof habitSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
+export type Profile = z.infer<typeof profileSchema>;
 export type FinanceEntry = z.infer<typeof financeEntrySchema>;
 export type FinanceMonth = z.infer<typeof financeMonthSchema>;
 export type Journal = z.infer<typeof journalSchema>;
@@ -116,6 +133,7 @@ export function createSeedJournal(now = new Date().toISOString()): Journal {
   return {
     version: 1,
     settings: { theme: "system", updatedAt: now },
+    profile: { updatedAt: now },
     habits: [
       { id: newId(), name: "Drinking cranberry juice", archived: false, createdAt: now },
       { id: newId(), name: "Laundry", archived: false, createdAt: now },

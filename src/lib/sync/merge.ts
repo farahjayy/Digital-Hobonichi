@@ -62,6 +62,15 @@ export function mergeJournals(local: Journal, remote: Journal): MergeResult {
     else changedVsLocal = true;
   }
 
+  // --- profile ---
+  const profile = localWins(local.profile.updatedAt, remote.profile.updatedAt)
+    ? local.profile
+    : remote.profile;
+  if (!same(local.profile, remote.profile)) {
+    if (profile === local.profile) changedVsRemote = true;
+    else changedVsLocal = true;
+  }
+
   // --- habits (one section: the list + its timestamp) ---
   const habitsFromLocal = localWins(local.habitsUpdatedAt, remote.habitsUpdatedAt);
   const habits = habitsFromLocal ? local.habits : remote.habits;
@@ -121,6 +130,7 @@ export function mergeJournals(local: Journal, remote: Journal): MergeResult {
   const merged: Journal = {
     version: 1,
     settings,
+    profile,
     habits,
     habitsUpdatedAt,
     days,

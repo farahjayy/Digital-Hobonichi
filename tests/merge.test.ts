@@ -239,3 +239,38 @@ describe("mergeJournals — finance", () => {
     expect(result.changedVsRemote).toBe(false);
   });
 });
+
+describe("mergeJournals — profile", () => {
+  test("newer profile wins as one section", () => {
+    const local = baseJournal();
+    const remote = baseJournal();
+    local.profile = { name: "Old name", updatedAt: T1 };
+    remote.profile = { name: "New name", likes: "Tea", updatedAt: T3 };
+    const result = mergeJournals(local, remote);
+    expect(result.merged.profile.name).toBe("New name");
+    expect(result.merged.profile.likes).toBe("Tea");
+    expect(result.changedVsLocal).toBe(true);
+    expect(result.changedVsRemote).toBe(false);
+  });
+
+  test("identical profiles change nothing", () => {
+    const local = baseJournal();
+    local.profile = { name: "Farah", updatedAt: T2 };
+    const remote = structuredClone(local);
+    const result = mergeJournals(local, remote);
+    expect(result.changedVsLocal).toBe(false);
+    expect(result.changedVsRemote).toBe(false);
+  });
+
+  test("profile merges independently from settings and habits in the same pass", () => {
+    const local = baseJournal();
+    const remote = baseJournal();
+    local.profile = { name: "Local profile", updatedAt: T3 };
+    remote.profile = { name: "Remote profile", updatedAt: T1 };
+    remote.settings = { theme: "dark", updatedAt: T3 };
+    local.settings = { theme: "light", updatedAt: T1 };
+    const result = mergeJournals(local, remote);
+    expect(result.merged.profile.name).toBe("Local profile");
+    expect(result.merged.settings.theme).toBe("dark");
+  });
+});

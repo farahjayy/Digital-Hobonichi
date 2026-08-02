@@ -21,6 +21,30 @@ describe("journal schema", () => {
     expect(journal.finance).toEqual({});
   });
 
+  test("seed journal has an empty profile section", () => {
+    const journal = createSeedJournal();
+    expect(journal.profile.name).toBeUndefined();
+    expect(journal.profile.updatedAt).toBeTruthy();
+  });
+
+  test("accepts a fully populated profile", () => {
+    const journal = createSeedJournal();
+    const full = {
+      ...journal,
+      profile: {
+        avatar: "🐸",
+        name: "Farah",
+        pronouns: "she/her",
+        tagline: "cozy chaos",
+        aboutMe: "Likes journaling.",
+        likes: "Rain, cranberry juice",
+        dislikes: "Loud chewing",
+        updatedAt: new Date().toISOString(),
+      },
+    };
+    expect(() => parseJournal(full)).not.toThrow();
+  });
+
   test("rejects a journal with the wrong version (migration guard)", () => {
     const journal = { ...createSeedJournal(), version: 2 };
     expect(() => parseJournal(journal)).toThrow();

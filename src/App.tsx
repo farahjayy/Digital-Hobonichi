@@ -10,6 +10,7 @@ import { MoodGraph } from "./components/views/MoodGraph";
 import { HabitGrid } from "./components/views/HabitGrid";
 import { DailyCalendarView } from "./components/views/DailyCalendarView";
 import { FinancePage } from "./components/finance/FinancePage";
+import { ProfilePage } from "./components/profile/ProfilePage";
 import { SettingsScreen } from "./components/views/SettingsScreen";
 import { useJournalStore } from "./store/journalStore";
 import { startSyncEngine } from "./lib/sync/syncEngine";
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/habits" element={<HabitGrid />} />
           <Route path="/schedule" element={<DailyCalendarView />} />
           <Route path="/finance" element={<FinancePage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

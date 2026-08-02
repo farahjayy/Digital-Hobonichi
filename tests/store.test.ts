@@ -103,6 +103,32 @@ describe("habits", () => {
   });
 });
 
+describe("profile", () => {
+  test("updateProfile merges a partial patch and stamps updatedAt", () => {
+    const before = useJournalStore.getState().journal!.profile.updatedAt;
+    useJournalStore.getState().updateProfile({ name: "Farah", likes: "Rain" });
+    const profile = useJournalStore.getState().journal!.profile;
+    expect(profile.name).toBe("Farah");
+    expect(profile.likes).toBe("Rain");
+    expect(Date.parse(profile.updatedAt)).toBeGreaterThanOrEqual(Date.parse(before));
+  });
+
+  test("updateProfile preserves fields not included in the patch", () => {
+    useJournalStore.getState().updateProfile({ name: "Farah" });
+    useJournalStore.getState().updateProfile({ likes: "Tea" });
+    const profile = useJournalStore.getState().journal!.profile;
+    expect(profile.name).toBe("Farah");
+    expect(profile.likes).toBe("Tea");
+  });
+
+  test("profile persists across reboot", async () => {
+    useJournalStore.getState().updateProfile({ dislikes: "Loud chewing" });
+    await flushJournalPersist();
+    const stored = await loadJournal();
+    expect(stored?.profile.dislikes).toBe("Loud chewing");
+  });
+});
+
 describe("settings and replaceJournal", () => {
   test("setTheme updates settings with a fresh timestamp", () => {
     useJournalStore.getState().setTheme("dark");

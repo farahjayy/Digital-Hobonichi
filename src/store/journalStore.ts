@@ -6,6 +6,7 @@ import {
   type DayEntry,
   type FinanceEntry,
   type Journal,
+  type Profile,
   type Settings,
 } from "../lib/model";
 import { monthKeyOfDay } from "../lib/finance";
@@ -23,6 +24,8 @@ export interface JournalState {
   renameHabit: (id: string, name: string) => void;
   setHabitArchived: (id: string, archived: boolean) => void;
   setTheme: (theme: Settings["theme"]) => void;
+  /** Immutable partial update of the profile section; stamps updatedAt. */
+  updateProfile: (patch: Partial<Omit<Profile, "updatedAt">>) => void;
   /** Add a finance entry to the given "YYYY-MM" month bucket. */
   addFinanceEntry: (monthKey: string, entry: Omit<FinanceEntry, "id">) => void;
   updateFinanceEntry: (
@@ -158,6 +161,18 @@ export const useJournalStore = create<JournalState>((set, get) => ({
       journal: {
         ...journal,
         settings: { theme, updatedAt: new Date().toISOString() },
+      },
+    });
+    schedulePersist(() => get().journal);
+  },
+
+  updateProfile: (patch) => {
+    const { journal } = get();
+    if (!journal) return;
+    set({
+      journal: {
+        ...journal,
+        profile: { ...journal.profile, ...patch, updatedAt: new Date().toISOString() },
       },
     });
     schedulePersist(() => get().journal);
