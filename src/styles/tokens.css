@@ -1,29 +1,29 @@
 :root {
-  /* Light theme */
-  --surface: #FAF6F0;          /* warm off-white page background */
-  --surface-raised: #FFFFFF;   /* cards */
-  --surface-sunken: #F1EBE2;   /* wells, collapsed sections */
-  --text: #37332C;             /* soft ink, never pure black */
-  --text-muted: #8D867A;
-  --border: #E7DFD3;
-  --accent: #7C9885;           /* dusty sage — buttons, active states, links */
-  --accent-soft: #E3EBE4;      /* sage tint backgrounds */
-  --night: #5C6B94;            /* night-entry accent (dusty indigo) */
-  --night-soft: #E4E8F2;
+  /* Light theme — "Warm Pop": rich cream base, bold coral + violet accents */
+  --surface: #F7F0E1;          /* warm cream page background */
+  --surface-raised: #FFFFFF;   /* cards pop white against the cream */
+  --surface-sunken: #EDE2C9;   /* wells, collapsed sections */
+  --text: #2A2318;             /* bold warm ink, graphic contrast */
+  --text-muted: #8A7D68;
+  --border: #E6D9BC;
+  --accent: #E8622E;           /* bold coral — buttons, active states, links */
+  --accent-soft: #FBE0D0;      /* coral tint backgrounds */
+  --night: #6C4FE0;            /* night-entry accent — vivid violet */
+  --night-soft: #E6DFFC;
 
-  /* Mood scale (also used in the mood graph) */
-  --mood-rough: #D99A8F;
-  --mood-okay: #E2C88F;
-  --mood-good: #A9C39A;
-  --mood-great: #82B5A4;
-  --mood-amazing: #94A3D6;
+  /* Mood scale (also used in the mood graph) — a warm-to-cool journey */
+  --mood-rough: #E85C4A;
+  --mood-okay: #F0A83C;
+  --mood-good: #4CAF6D;
+  --mood-great: #2EA8A0;
+  --mood-amazing: #8B5CF6;
 
-  --danger: #C4766A;
+  --danger: #D64545;
 
-  --radius-card: 16px;
+  --radius-card: 22px;
   --radius-pill: 999px;
-  --radius-input: 10px;
-  --shadow-card: 0 1px 3px rgb(55 51 44 / 0.06), 0 4px 16px rgb(55 51 44 / 0.05);
+  --radius-input: 14px;
+  --shadow-card: 0 2px 6px rgb(42 35 24 / 0.08), 0 8px 24px rgb(42 35 24 / 0.08);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -40,22 +40,26 @@
 }
 
 [data-theme="dark"] {
-  --surface: #201E1B;          /* warm charcoal, never pure black */
-  --surface-raised: #2A2723;
-  --surface-sunken: #191714;
-  --text: #EAE4DA;
-  --text-muted: #9A9385;
-  --border: #3A362F;
-  --accent: #8FAF9A;
-  --accent-soft: #2E3831;
-  --night: #8E9DC4;
-  --night-soft: #2B3040;
-  --mood-rough: #C08276;
-  --mood-okay: #C9B27E;
-  --mood-good: #93AC86;
-  --mood-great: #74A192;
-  --mood-amazing: #8492C0;
-  --danger: #C98A7F;
+  /* Dark theme stays calm on purpose (see profile/dark-mode research): warm
+     near-black surfaces in Material's 8-14% lightness range, off-white text
+     rather than pure white, and accents desaturated/lightened to avoid
+     vibrating against the dark background — never pure black, never harsh. */
+  --surface: #201A16;
+  --surface-raised: #2B2420;
+  --surface-sunken: #191410;
+  --text: #F0E6D6;
+  --text-muted: #9C8E78;
+  --border: #3D3226;
+  --accent: #F2895C;
+  --accent-soft: #3D2A1E;
+  --night: #A98FF0;
+  --night-soft: #2E2640;
+  --mood-rough: #D97A63;
+  --mood-okay: #E0B36C;
+  --mood-good: #6FBF8B;
+  --mood-great: #4FB3AB;
+  --mood-amazing: #A78BFA;
+  --danger: #E08877;
   /* Softer than a pure-black shadow — harsh black smudges against an
      already-dark surface read more fatiguing than a diffuse, low-alpha one. */
   --shadow-card: 0 1px 3px rgb(0 0 0 / 0.22), 0 4px 16px rgb(0 0 0 / 0.16);

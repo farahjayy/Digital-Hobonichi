@@ -18,7 +18,7 @@ function applyTheme(theme: Settings["theme"]): void {
     document.documentElement.removeAttribute("data-theme");
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", dark ? "#201E1B" : "#FAF6F0");
+  if (meta) meta.setAttribute("content", dark ? "#201A16" : "#F7F0E1");
 }
 
 /** Applies the stored theme to <html>, tracking system preference when set to "system". */

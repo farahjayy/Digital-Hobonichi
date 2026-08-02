@@ -105,8 +105,9 @@
 }
 
 .finance-total-amount {
-  font-size: 2rem;
-  font-weight: 700;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   color: var(--accent);
 }
 
