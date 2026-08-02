@@ -62,11 +62,14 @@
 .sched-timeline-scroll {
   max-height: 340px;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   border-radius: var(--radius-input);
   border: 1px solid var(--border);
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
+  /* Reserve space for the scrollbar so it never sits on top of blocks. */
+  scrollbar-gutter: stable;
 }
 
 .sched-timeline-scroll::-webkit-scrollbar {

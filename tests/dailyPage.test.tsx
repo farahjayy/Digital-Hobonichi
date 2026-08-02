@@ -175,19 +175,3 @@ describe("schedule: Plan vs Actual, full CRUD directly on the daily page", () =>
     expect(today()?.schedulePlan).toHaveLength(0);
   });
 });
-
-describe("meals: Plan vs Actual, both editable on the daily page", () => {
-  test("plan and actual meal fields save independently", async () => {
-    const user = userEvent.setup();
-    renderToday();
-
-    await user.type(screen.getByLabelText("Breakfast plan"), "Overnight oats");
-    await user.tab();
-    expect(today()?.mealPlan?.breakfast).toBe("Overnight oats");
-
-    await user.type(screen.getByLabelText("Breakfast"), "Toast instead");
-    await user.tab();
-    expect(today()?.meals?.breakfast).toBe("Toast instead");
-    expect(today()?.mealPlan?.breakfast).toBe("Overnight oats"); // untouched
-  });
-});

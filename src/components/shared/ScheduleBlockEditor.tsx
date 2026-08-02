@@ -158,7 +158,7 @@ export function ScheduleBlockEditor({
                     top,
                     height,
                     left: `${(column / columns) * 100}%`,
-                    width: `calc(${100 / columns}% - 4px)`,
+                    width: `calc(${100 / columns}% - 10px)`,
                   }}
                   role="button"
                   tabIndex={0}

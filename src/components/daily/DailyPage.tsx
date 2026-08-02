@@ -14,7 +14,6 @@ import { HabitChecks } from "./HabitChecks";
 import { Card } from "../ui/Card";
 import { AutosaveTextArea } from "../ui/AutosaveTextArea";
 import { PlanVsActualSchedule } from "../shared/PlanVsActualSchedule";
-import { MealsPlanVsActual } from "../shared/MealsPlanVsActual";
 import "./daily.css";
 
 export function DailyPage() {
@@ -109,19 +108,6 @@ function DailyPageInner({ dayKey }: { dayKey: string }) {
           onSave={(gratefulFor) => patchDay({ gratefulFor })}
         />
       </Card>
-
-      <h2 className="section-heading">Meals</h2>
-      <MealsPlanVsActual
-        idPrefix={dayKey}
-        mealPlan={day.mealPlan}
-        meals={day.meals}
-        onSavePlanField={(key, value) =>
-          updateDay((d) => ({ ...d, mealPlan: { ...d.mealPlan, [key]: value } }))
-        }
-        onSaveActualField={(key, value) =>
-          updateDay((d) => ({ ...d, meals: { ...d.meals, [key]: value } }))
-        }
-      />
 
       <HabitChecks
         habitStates={day.habits}

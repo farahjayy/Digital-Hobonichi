@@ -72,10 +72,10 @@ test("nightly ritual round-trip", async ({ page }) => {
 });
 
 /**
- * Schedule and meals now follow Plan vs Actual, editable directly on the
- * daily page — not locked inside the guided night entry flow.
+ * Schedule follows Plan vs Actual, editable directly on the daily page —
+ * not locked inside the guided night entry flow.
  */
-test("schedule and meals are CRUD-editable directly on the daily page", async ({ page }) => {
+test("schedule is CRUD-editable directly on the daily page", async ({ page }) => {
   await page.goto("/");
 
   const planCard = page.locator("section", { has: page.getByRole("heading", { name: "Plan" }) });
@@ -102,14 +102,10 @@ test("schedule and meals are CRUD-editable directly on the daily page", async ({
   await page.getByRole("button", { name: "Plan", exact: true }).click();
   await expect(planCard.getByText("Team sync", { exact: true })).toBeVisible();
 
-  await page.getByLabel("Breakfast plan").fill("Overnight oats");
-  await page.getByLabel("Breakfast", { exact: true }).fill("Toast instead");
-  await page.getByLabel("Lunch plan").click(); // blur to flush autosave
-
   await page.waitForTimeout(1500);
   await page.reload();
-  await expect(page.getByLabel("Breakfast plan")).toHaveValue("Overnight oats");
-  await expect(page.getByLabel("Breakfast", { exact: true })).toHaveValue("Toast instead");
+  await page.getByRole("button", { name: "Plan", exact: true }).click();
+  await expect(planCard.getByText("Team sync", { exact: true })).toBeVisible();
 });
 
 /**

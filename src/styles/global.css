@@ -16,6 +16,16 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Without this, mobile browsers flash a default gray/blue overlay on any
+     tapped element — on a colored button that reads as the colors flipping.
+     Our own :active states (scale/tint) already give tap feedback. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
